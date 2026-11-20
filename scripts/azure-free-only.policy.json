@@ -1,0 +1,40 @@
+{
+  "if": {
+    "anyOf": [
+      {
+        "allOf": [
+          { "field": "type", "notLike": "Microsoft.Resources/*" },
+          { "field": "type", "notLike": "Microsoft.Authorization/*" },
+          { "field": "type", "notEquals": "Microsoft.Web/serverFarms" },
+          { "field": "type", "notEquals": "Microsoft.Web/sites" },
+          { "field": "type", "notLike": "Microsoft.Web/sites/*" },
+          { "field": "type", "notEquals": "Microsoft.Sql/servers" },
+          { "field": "type", "notLike": "Microsoft.Sql/servers/*" }
+        ]
+      },
+      { "field": "type", "equals": "Microsoft.Web/sites/slots" },
+      { "field": "type", "equals": "Microsoft.Sql/servers/elasticPools" },
+      {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Web/serverFarms" },
+          { "field": "Microsoft.Web/serverFarms/sku.name", "notEquals": "F1" }
+        ]
+      },
+      {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Sql/servers/databases" },
+          { "field": "name", "notEquals": "master" },
+          { "field": "Microsoft.Sql/servers/databases/useFreeLimit", "notEquals": true }
+        ]
+      },
+      {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Sql/servers/databases" },
+          { "field": "name", "notEquals": "master" },
+          { "field": "Microsoft.Sql/servers/databases/freeLimitExhaustionBehavior", "notEquals": "AutoPause" }
+        ]
+      }
+    ]
+  },
+  "then": { "effect": "deny" }
+}

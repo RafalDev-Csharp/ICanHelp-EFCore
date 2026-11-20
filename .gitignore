@@ -373,3 +373,6 @@ ICanHelp.Api/wwwroot/
 
 # Spot reklamowy – wygenerowane wideo i dźwięk (marketing\spot\render-spot.cmd)
 marketing/spot/out/
+
+# Paczka wdrożenia na Azure (scripts/deploy-azure.ps1)
+.deploy/

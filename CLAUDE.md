@@ -98,6 +98,7 @@ Api.Tests       Infrastructure/ApiFactory (kontener, RecordingPushSender), Infra
 verify.cmd                                    # wszystko po kroku (Windows) → .verify/report.md; -Quick = bez Dockera
 serve-local.cmd                               # build frontu → Api/wwwroot → https://localhost:7080 (PWA, push); -NoBuild
 start-all.cmd                                 # to samo + tunel cloudflared (adres dla telefonu); -NoBuild; Ctrl+C = stop
+.\scripts\deploy-azure.ps1                    # wdrożenie na Azure (raz -Create zakłada zasoby); wymaga az login
 marketing\spot\render-spot.cmd                # spot reklamowy (icanhelp-spot.html) → marketing\spot\out\icanhelp-spot.mp4 (ffmpeg)
 node marketing/spot/montage.mjs E:/reklama     # reklama z klipów AI + out/app → out/reklama-16x9.mp4, -pion.mp4 (muzyka.mp3 w folderze = własna)
 dotnet build
@@ -121,7 +122,10 @@ cd ICanHelp.Web && npm ci && npm start        # http://localhost:4200 (proxy /ap
 - [x] F8 – alerty (12.11.2026, `verify.cmd`: dotnet 468/468, Vitest 250/250): `/profile/alerts` (lista, włącz/wyłącz, usuń),
   obszar / trasa (OpenRouteService), podgląd `/preview`. Zostało ręcznie: `openRouteServiceKey` w `environment*.ts`.
 - [ ] **W toku: F10 wdrożenie** = MVP (Augustów / Suwałki). 12.11.2026: API serwuje frontend (`wwwroot`, `serve-local.cmd`),
-  PWA + push sprawdzone lokalnie przez HTTPS w Chrome (`verify.cmd`: dotnet 479/479, Vitest 250/250). Android OK (tunel cloudflared). Dalej: iPhone, hosting.
+  PWA + push sprawdzone lokalnie przez HTTPS w Chrome (`verify.cmd`: dotnet 479/479, Vitest 250/250). Android OK (tunel cloudflared). 20.11.2026: hosting Azure za darmo – https://icanhelp-u.azurewebsites.net
+  (`scripts/deploy-azure.ps1`: F1 Linux w swedencentral, runtime .NET 10 + `DOTNET_ROLL_FORWARD=Major`, darmowa baza SQL
+  w polandcentral z AutoPause – `DbInitializer` czeka do 3 min, aż wybudzi się po pauzie, dane demo, polityka `azure-free-only.policy.json` blokuje płatne zasoby; sekrety
+  `%USERPROFILE%\.icanhelp\azure-icanhelp-u.json`). Dalej: test na telefonach, iPhone.
 - [ ] F11 – poprawki po teście autora (`docs/PLAN-FRONTEND.md`) – przed testem z ludźmi. **A (błędy, czytelność) zrobione
   12.11.2026** (kolumna 720 px, logo, zakładki → korzeń, odświeżanie listy, karta i akcje w wątku, Brave; `verify.cmd`: dotnet 479/479, Vitest 259/259).
   **B nawigacja zrobiona 12.11.2026** (zakładki Szukaj · Ulubione · Dodaj · Zlecenia · Konto, dzwonek, „Zapytaj”, fraza

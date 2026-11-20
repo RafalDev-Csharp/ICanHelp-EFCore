@@ -21,6 +21,7 @@ internal sealed class DbInitializer(IServiceProvider serviceProvider) : IHostedS
             return; // no migrations yet (dotnet ef migrations add Init)
         }
 
+        await WaitForDatabaseAsync(db, cancellationToken);
         await db.Database.MigrateAsync(cancellationToken);
 
         if (await db.Categories.AnyAsync(cancellationToken))
@@ -33,6 +34,55 @@ internal sealed class DbInitializer(IServiceProvider serviceProvider) : IHostedS
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <summary>
+    /// Azure SQL serverless (free offer) pauses after an hour without traffic; the first login after that fails
+    /// (error 40613 "database is not currently available") while it resumes, which takes up to about a minute.
+    /// Without waiting, the app would crash on start and App Service would restart it in a loop.
+    /// </summary>
+    private static async Task WaitForDatabaseAsync(ICanHelpDbContext db, CancellationToken cancellationToken)
+    {
+        var delay = TimeSpan.FromSeconds(5);
+        var deadline = DateTime.UtcNow.AddMinutes(3);
+        while (true)
+        {
+            try
+            {
+                await db.Database.OpenConnectionAsync(cancellationToken);
+                await db.Database.CloseConnectionAsync();
+                return;
+            }
+            catch (Exception ex) when (FindSqlException(ex) is { } sql && !IsTransient(sql))
+            {
+                return; // e.g. 4060 – the database does not exist yet; MigrateAsync creates it (local Docker)
+            }
+            catch (Exception ex) when (FindSqlException(ex) is not null && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(delay, cancellationToken);
+                delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, 30));
+            }
+        }
+    }
+
+    // Azure SQL transient errors: resuming / reconfiguring / busy, -2 = timeout, 233 / 10053 / 10054 = connection dropped
+    private static readonly HashSet<int> TransientErrors = [40613, 40197, 40501, 49918, 49919, 49920, 4221, 10928, 10929, -2, 233, 10053, 10054];
+
+    // EF wraps the SqlException (e.g. in InvalidOperationException "…transient failure…")
+    private static Microsoft.Data.SqlClient.SqlException? FindSqlException(Exception? ex)
+    {
+        for (; ex is not null; ex = ex.InnerException)
+        {
+            if (ex is Microsoft.Data.SqlClient.SqlException sql)
+            {
+                return sql;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsTransient(Microsoft.Data.SqlClient.SqlException ex) =>
+        ex.Errors.Cast<Microsoft.Data.SqlClient.SqlError>().Any(error => TransientErrors.Contains(error.Number));
 
     private static IEnumerable<Category> CreateCategories()
     {
