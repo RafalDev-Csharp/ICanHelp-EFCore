@@ -18,6 +18,7 @@ import {
 import { safeReturnUrl } from '../../core/auth/auth.guard';
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandComponent } from '../../shared/components/brand/brand.component';
+import { DemoAccountsComponent } from '../help/demo-accounts.component';
 
 @Component({
   selector: 'app-login',
@@ -38,6 +39,7 @@ import { BrandComponent } from '../../shared/components/brand/brand.component';
     IonButton,
     IonSpinner,
     IonText,
+    DemoAccountsComponent,
   ],
 })
 export class LoginPage {
@@ -67,9 +69,14 @@ export class LoginPage {
       next: () => {
         this.submitting.set(false);
         this.form.reset();
-        void this.router.navigateByUrl(safeReturnUrl(this.returnUrl()), { replaceUrl: true });
+        this.returnAfterSignIn();
       },
       error: () => this.submitting.set(false),
     });
+  }
+
+  /** Po zalogowaniu (formularzem albo kontem testowym) – tam, skąd przyszliśmy. */
+  returnAfterSignIn(): void {
+    void this.router.navigateByUrl(safeReturnUrl(this.returnUrl()), { replaceUrl: true });
   }
 }

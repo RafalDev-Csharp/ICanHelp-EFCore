@@ -13,9 +13,7 @@
   <ion-badge [color]="statusColor(item.status)">{{ statusLabel(item.status) }}</ion-badge>
   <h1>{{ item.title }}</h1>
   @if (agreedPrice(); as agreed) {
-    <p class="budget" data-testid="agreed-price">
-      {{ agreed | price }} <span class="agreed">uzgodniona cena</span>
-    </p>
+    <p class="budget" data-testid="agreed-price">{{ agreed | price }} <span class="agreed">uzgodniona cena</span></p>
   } @else {
     <p class="budget">{{ item.budget.amount | price }}</p>
   }

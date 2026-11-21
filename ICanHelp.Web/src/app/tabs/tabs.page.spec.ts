@@ -57,6 +57,13 @@ describe('TabsPage', () => {
     expect(navigateRoot).not.toHaveBeenCalled();
   });
 
+  it('shows the help button on every tab', () => {
+    const fixture = TestBed.createComponent(TabsPage);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-help-launcher button')).not.toBeNull();
+  });
+
   // Teksty etykiet sprawdza e2e (e2e/app.spec.ts) – w jsdom komponenty Ionic czyszczą treść `ion-label`.
   it('links the five tabs to their routes', () => {
     const fixture = TestBed.createComponent(TabsPage);

@@ -11,6 +11,19 @@
   color: var(--ion-color-medium);
 }
 
+.auth-demo {
+  max-width: 560px;
+  margin: 32px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.1));
+
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+}
+
 .auth-switch {
   text-align: center;
 }

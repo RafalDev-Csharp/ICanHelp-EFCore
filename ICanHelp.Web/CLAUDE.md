@@ -51,7 +51,11 @@ shared/           components/ (EmptyStateComponent, `app-loading` / `app-load-fa
                   pipes/ (`price`, `distance` – km z API, `timeAgo` – „2 h temu”), text/ (`pluralPl` – „1 ocena / 2 oceny / 5 ocen”,
                   `rating-texts`, `announcement-fields` – nazwy pól ogłoszenia, `capitalize`)
 features/<obszar>/ strony i serwisy obszaru: auth (`/login`, `/register` – poza zakładkami, `?returnUrl=`; `sign-up-form.ts` –
-                  reguły, formularz i komenda rejestracji),
+                  reguły, formularz i komenda rejestracji; `app-sign-in-prompt` – „Zaloguj się” w zakładce bez logowania),
+                  help (`app-help-launcher` – złoty przycisk: `edge` przy prawej krawędzi w `TabsPage` tylko na komputerze
+                  – napis chowa się po chwili / przewinięciu; `inline` – „?” obok „Blisko mnie” tylko na telefonie;
+                  też w Konto → Aplikacja; `HelpService.open()` – okno
+                  „Jak to działa?”, `app-demo-accounts` – logowanie kontem testowym; treść, konta i filmy YT – `help-content.ts`),
                   announcements („Szukaj”: fraza, kafelki kategorii, lista ↔ mapa: `list/` – store, filtry, karta;
                   `details/` – `/announcements/:announcementId`: `AnnouncementDetailsStore` (dane + rola czytającego, `providers`
                   strony), sekcje `app-announcement-content` / `-owner` / `-negotiations`, `announcement-footer.ts`
@@ -90,9 +94,12 @@ features/<obszar>/ strony i serwisy obszaru: auth (`/login`, `/register` – poz
 tabs/             TabsPage – dolny pasek zakładek, rejestruje ikony zakładek (`addIcons`), uruchamia `NotificationsService`
                   i push; stuknięcie zakładki = jej korzeń (`openTabRoot`, nie ostatni ekran). Strony używające `NotificationsService` – w specs obiekt z `received$` (Subject)
 ```
-Trasy `/add`, `/liked`, `/announcements/:id/edit`, `/conversations` (+ `/all`, `/:conversationId`), `/notifications`, `/profile/ratings`, `/profile/alerts` (+ `/new`, `/:alertId`) mają `authGuard`; ogłoszenia (lista, szczegóły), profil `/users/:userId` i konto są publiczne –
-akcje wymagające konta same prowadzą na `/login?returnUrl=…`.
-Szeroki ekran: nowa strona dostaje `class="page-column"` na `ion-content` (i na treści stopki) – kolumna 720 px (`global.scss`);
+Korzenie zakładek (`/announcements`, `/liked`, `/add`, `/conversations`, `/profile`) są bez guarda – pasek zakładek nie znika;
+te wymagające konta pokazują bez logowania `app-sign-in-prompt`, a dane wczytują przez `onAuthChange` (`core/auth`) po
+zalogowaniu (Ionic trzyma widok zakładki w pamięci). `authGuard` mają ekrany głębiej: `/announcements/:id/edit`,
+`/conversations/all`, `/conversations/:conversationId`, `/notifications`, `/profile/ratings`, `/profile/alerts` (+ `/new`,
+`/:alertId`); szczegóły ogłoszenia i profil `/users/:userId` są publiczne – akcje wymagające konta prowadzą na `/login?returnUrl=…`.
+Szeroki ekran: nowa strona dostaje `class="page-column"` na `ion-content` (i na treści stopki) – kolumna 720 px, od 992 px – 960 px (`global.scss`);
 w nagłówku `<app-brand>` w `ion-buttons slot="start"` (po `ion-back-button`); korzeń zakładki dostaje też
 `<app-notifications-bell>` w `ion-buttons slot="end"` (w specs `provideNotificationsStub()` + `provideHttpClient()`).
 Mapy: Leaflet (`import * as L from 'leaflet'`, style w `global.scss`, kolory pinezek – klasy `.map-pin/.map-user/.map-radius`).

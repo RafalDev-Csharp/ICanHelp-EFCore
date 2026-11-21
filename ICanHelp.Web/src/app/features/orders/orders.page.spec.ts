@@ -46,7 +46,28 @@ describe('OrdersPage', () => {
   const groupTitles = (element: HTMLElement): string[] =>
     Array.from(element.querySelectorAll('ion-item-group')).map((group) => group.getAttribute('data-group') ?? '');
 
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    auth.isAuthenticated.set(true);
+  });
+
+  it('invites an anonymous user to sign in (tab bar stays) and loads the orders right after signing in', async () => {
+    auth.isAuthenticated.set(false);
+    announcementsClient.getAll.mockReturnValue(of([announcement('a1', { status: 'Open', title: 'Kran' })]));
+    const { element, render } = create();
+    await render();
+
+    expect(element.querySelector('app-sign-in-prompt')).not.toBeNull();
+    expect(element.querySelector('ion-segment')).toBeNull();
+    expect(announcementsClient.getAll).not.toHaveBeenCalled();
+
+    auth.isAuthenticated.set(true);
+    await render();
+
+    expect(announcementsClient.getAll).toHaveBeenCalledTimes(1);
+    expect(element.querySelector('app-sign-in-prompt')).toBeNull();
+    expect(groupTitles(element)).toEqual(['negotiating']);
+  });
 
   it('"Zlecam" lists my announcements of every status, grouped', async () => {
     announcementsClient.getAll.mockReturnValue(

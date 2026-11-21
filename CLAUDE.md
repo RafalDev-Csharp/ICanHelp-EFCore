@@ -145,12 +145,14 @@ cd ICanHelp.Web && npm ci && npm start        # http://localhost:4200 (proxy /ap
 - [x] Refaktoryzacja (bez zmian zachowania i kontraktu API). **R1 backend 14.11.2026**: wspólne kroki handlerów i kontrolerów,
   `OfferTerms`, `Announcement` w 4 plikach, wyjątki wg klasy bazowej (−900 linii; dotnet 610/610). **R2 frontend 15.11.2026**:
   szczegóły i wątek = store + sekcje + czyste funkcje, wspólne listy / okna / komendy API (`verify.cmd -SkipBackend`: Vitest 425/425).
-- [x] Przed testem z ludźmi 16.11.2026: kategorie po polsku, dane testowe `DemoDataSeeder` (Development, pusta baza), nowe logo
+- [x] Przed testem z ludźmi 16.11.2026: kategorie po polsku, dane testowe `DataSeeder` (Development, pusta baza), nowe logo
   (uścisk dłoni) i pomarańczowy kolor główny, motyw jasny / ciemny / systemowy w Konto → Aplikacja, większe Lista / Mapa (dotnet 610/610, Vitest 425/425).
-  Potem: dane testowe Łódź / Warszawa ze zdjęciami (`DemoData/Images`), „Szukaj” bez tytułu, kategorie ze strzałkami
+  Potem: dane testowe Łódź / Warszawa ze zdjęciami (`Data/Images`), „Szukaj” bez tytułu, kategorie ze strzałkami
   (`app-scroll-row`), zoom mapy kółkiem (`verify.cmd`: dotnet 610/610, Vitest 434/434). Potem: serduszko na kartach, mapa
   = cała Polska, „Blisko mnie” do 200 km, alerty „cała Polska” (`Country`) i bez kategorii, bez nazwy, podpowiedzi adresu
-  (Photon) (`verify.cmd`: dotnet 615/615, Vitest 442/442).
+  (Photon) (`verify.cmd`: dotnet 615/615, Vitest 442/442). 20.11.2026: pasek zakładek zawsze widoczny (bez logowania
+  „Zaloguj się” w zakładce), pomoc „Jak to działa?” (`features/help`: złoty przycisk, konta testowe Anna / Marek, filmy YT
+  w `help-content.ts`) (Vitest 453/453, e2e 4/4).
 - [ ] Krok 16 – „jestem w okolicy” na żądanie → F9 (ekran) → Krok 17 (Capacitor, sklepy; opcjonalnie lokalizacja w tle)
 
 ## Jak pracować z AI (oszczędnie)

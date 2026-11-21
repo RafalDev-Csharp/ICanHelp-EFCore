@@ -48,4 +48,10 @@
       </p>
     </ion-text>
   </form>
+
+  <section class="auth-demo">
+    <h2>Chcesz tylko zobaczyć, jak działa?</h2>
+    <p class="auth-lead">Zaloguj się kontem testowym – bez zakładania konta.</p>
+    <app-demo-accounts (signedIn)="returnAfterSignIn()"></app-demo-accounts>
+  </section>
 </ion-content>

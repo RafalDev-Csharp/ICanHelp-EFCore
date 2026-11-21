@@ -12,16 +12,23 @@ import {
   IonSpinner,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { contrastOutline, downloadOutline, notificationsOutline, shareOutline } from 'ionicons/icons';
+import {
+  contrastOutline,
+  downloadOutline,
+  helpCircleOutline,
+  notificationsOutline,
+  shareOutline,
+} from 'ionicons/icons';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { InstallPromptService } from '../../core/pwa/install-prompt.service';
 import { PushService } from '../../core/pwa/push.service';
 import type { ThemeMode } from '../../core/theme/theme.service';
 import { ThemeService, parseThemeMode } from '../../core/theme/theme.service';
+import { HelpService } from '../help/help.service';
 
 /**
- * Sekcja „Aplikacja” w profilu (F7): motyw (systemowy / jasny / ciemny – zawsze, także bez logowania), instalacja PWA
+ * Sekcja „Aplikacja” w profilu (F7): „Jak to działa?” (pomoc – na telefonie poza „Szukaj” nie ma innego przycisku), motyw (systemowy / jasny / ciemny – zawsze, także bez logowania), instalacja PWA
  * (Android – przycisk, iPhone – instrukcja) i powiadomienia push (stan + „Włącz”). Bez konfiguracji Firebase /
  * w `ng serve` część push się nie pokazuje.
  */
@@ -73,6 +80,7 @@ export class AppSettingsComponent {
   protected readonly install = inject(InstallPromptService);
   protected readonly push = inject(PushService);
   protected readonly theme = inject(ThemeService);
+  protected readonly help = inject(HelpService);
 
   protected readonly themeOptions: readonly { mode: ThemeMode; label: string }[] = [
     { mode: 'system', label: 'Systemowy' },
@@ -99,7 +107,7 @@ export class AppSettingsComponent {
   });
 
   constructor() {
-    addIcons({ contrastOutline, downloadOutline, notificationsOutline, shareOutline });
+    addIcons({ contrastOutline, downloadOutline, helpCircleOutline, notificationsOutline, shareOutline });
   }
 
   setTheme(value: unknown): void {

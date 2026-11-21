@@ -6,16 +6,19 @@ import { addCircleOutline, briefcaseOutline, heartOutline, personCircleOutline, 
 
 import { NotificationsService } from '../core/notifications/notifications.service';
 import { PushService } from '../core/pwa/push.service';
+import { HelpLauncherComponent } from '../features/help/help-launcher.component';
 
 /**
  * Dolny pasek: Szukaj · Ulubione · Dodaj · Zlecenia · Konto (F11 B). Powiadomienia nie mają zakładki – dzwonek
- * z plakietką jest w nagłówku stron zakładek (`app-notifications-bell`).
+ * z plakietką jest w nagłówku stron zakładek (`app-notifications-bell`). Pasek widać zawsze – zakładki wymagające
+ * konta pokazują bez logowania „Zaloguj się” w środku (`app-sign-in-prompt`). Przy prawej krawędzi – złoty przycisk
+ * pomocy (`app-help-launcher`).
  */
 @Component({
   selector: 'app-tabs',
   templateUrl: 'tabs.page.html',
   styleUrls: ['tabs.page.scss'],
-  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
+  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel, HelpLauncherComponent],
 })
 export class TabsPage {
   private readonly router = inject(Router);

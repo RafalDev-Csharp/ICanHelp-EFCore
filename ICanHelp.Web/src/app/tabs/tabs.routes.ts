@@ -8,7 +8,8 @@ import { TabsPage } from './tabs.page';
 // `/conversations/…`). Pasek (F11 B): Szukaj (`/announcements`) · Ulubione (`/liked`) · Dodaj (`/add`) · Zlecenia
 // (`/conversations` – adres zostaje, żeby wątki z powiadomień były w stosie tej zakładki) · Konto (`/profile`).
 // Powiadomienia (`/notifications`) – z dzwonka w nagłówku, bez zakładki.
-// Szukaj i Konto są dostępne bez logowania (Konto pokazuje wtedy „Zaloguj się”), reszta – przez authGuard.
+// Korzenie zakładek są dostępne bez logowania – Ulubione, Dodaj, Zlecenia i Konto pokazują wtedy „Zaloguj się”
+// w środku (przekierowanie na `/login` schowałoby pasek zakładek). Ekrany głębiej – przez authGuard.
 export const routes: Routes = [
   {
     path: '',
@@ -39,20 +40,17 @@ export const routes: Routes = [
       },
       {
         path: 'liked',
-        canActivate: [authGuard],
         loadComponent: () =>
           import('../features/profile/liked-announcements.page').then((m) => m.LikedAnnouncementsPage),
       },
       {
         path: 'add',
-        canActivate: [authGuard],
         loadComponent: () =>
           import('../features/announcements/add-announcement.page').then((m) => m.AddAnnouncementPage),
       },
       {
         // Zakładka „Zlecenia”: Zlecam / Pomagam.
         path: 'conversations',
-        canActivate: [authGuard],
         loadComponent: () => import('../features/orders/orders.page').then((m) => m.OrdersPage),
       },
       {

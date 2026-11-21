@@ -50,6 +50,7 @@ import { ScrollRowComponent } from '../../shared/components/scroll-row/scroll-ro
 import { completeIonEvent } from '../../shared/data/ion-events';
 import { formatPrice } from '../../shared/pipes/price.pipe';
 import { pluralPl } from '../../shared/text/plural';
+import { HelpLauncherComponent } from '../help/help-launcher.component';
 
 import { LikeToggleService } from './likes/like-toggle.service';
 import { LikesService } from './likes/likes.service';
@@ -101,6 +102,7 @@ function optionalId(value: unknown): string | undefined {
     LoadFailedComponent,
     AnnouncementCardComponent,
     MapComponent,
+    HelpLauncherComponent,
   ],
 })
 export class AnnouncementsPage implements OnInit, ViewWillEnter {

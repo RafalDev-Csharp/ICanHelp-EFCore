@@ -17,14 +17,23 @@
     </ion-toolbar>
   </ion-header>
 
+  @if (auth.isAuthenticated()) {
   <app-announcement-form
     [form]="draft.form"
     [(location)]="draft.location"
     [(photos)]="draft.photos"
     [submitted]="draft.submitted()"
   ></app-announcement-form>
+  } @else {
+  <app-sign-in-prompt
+    icon="add-circle-outline"
+    heading="Potrzebujesz pomocy?"
+    message="Zaloguj się, żeby dodać ogłoszenie – opisz problem, a sąsiedzi z okolicy zadadzą pytania i złożą oferty."
+  ></app-sign-in-prompt>
+  }
 </ion-content>
 
+@if (auth.isAuthenticated()) {
 <ion-footer>
   <ion-toolbar>
     <ion-button class="submit page-column" expand="block" (click)="submit()" [disabled]="draft.saving()">
@@ -33,3 +42,4 @@
     </ion-button>
   </ion-toolbar>
 </ion-footer>
+}

@@ -1,0 +1,30 @@
+.demo-accounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 12px;
+}
+
+.demo-account {
+  margin: 8px 0;
+}
+
+.demo-note {
+  margin: 0 0 8px;
+}
+
+.credentials {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 12px 0;
+
+  dt {
+    color: var(--ion-color-medium);
+  }
+
+  dd {
+    margin: 0;
+    font-family: monospace;
+    user-select: all;
+  }
+}

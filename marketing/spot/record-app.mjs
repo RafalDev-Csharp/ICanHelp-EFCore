@@ -1,7 +1,8 @@
 // Nagrania prawdziwej aplikacji do reklamy: Playwright klika jak człowiek w ekranie telefonu, nagrywa wideo,
 // a ffmpeg zamienia je na MP4 (pion 1080×1920 oraz 16:9 1920×1080 z telefonem na tle w kolorze marki).
 // Wymaga: API (dotnet run --project ICanHelp.Api, Development = dane demo) i frontu (npm start → http://localhost:4200).
-// Uruchomienie: node marketing/spot/record-app.mjs [nazwa-ujęcia ...]   (bez nazw = wszystkie po kolei)
+// Uruchomienie: node marketing/spot/record-app.mjs [nazwa-ujęcia ...]
+//   (bez nazw = komplet do reklamy: sprzatanie, alert, trasa, zlecam, dwa; `dwa` = dwa telefony naraz zamiast ujęć 3–6)
 // Ujęcia tworzą prawdziwe dane w lokalnej bazie (ogłoszenie Marka, oferta Tomka, umowa, realizacja).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, writeFileSync, readFileSync } from 'node:fs';
@@ -64,7 +65,8 @@ async function login(user) {
  * Jedno ujęcie: screencast przeglądarki (JPEG q92, klatka przy każdej zmianie ekranu) podczas kroków → MP4 30 kl./s
  * w dwóch wersjach: 16:9 1920×1080 (telefon na pomarańczowym tle) i pion 1080×1920. Przy błędzie zrzut ekranu do tmp.
  */
-async function shot(name, user, steps) {
+/** Telefon jednego użytkownika z włączonym screencastem (klatki JPEG ze znacznikiem czasu). */
+async function recorder(user) {
   const storage = await login(user);
   const context = await browser.newContext({
     viewport: PHONE, deviceScaleFactor: 1, colorScheme: 'light', locale: 'pl-PL', timezoneId: 'Europe/Warsaw',
@@ -72,40 +74,95 @@ async function shot(name, user, steps) {
   });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
-  const frames = [];
-  let recording = false, readyAt = null;
+  const rec = { page, frames: [], on: true };
   cdp.on('Page.screencastFrame', async (f) => {
-    if (recording) frames.push({ t: f.metadata.timestamp, jpg: Buffer.from(f.data, 'base64') });
+    if (rec.on) rec.frames.push({ t: f.metadata.timestamp, jpg: Buffer.from(f.data, 'base64') });
     await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
   });
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: PHONE.width, maxHeight: PHONE.height });
-  recording = true;
+  rec.stop = async () => {
+    rec.on = false;
+    await cdp.send('Page.stopScreencast').catch(() => {});
+    await context.close();
+  };
+  return rec;
+}
+
+async function shot(name, user, steps) {
+  const rec = await recorder(user);
+  let readyAt = null;
   // „Gotowe do pokazania” – od tej chwili zaczyna się klip (ładowanie strony zostaje wycięte).
   const markReady = () => { readyAt = Date.now() / 1000; };
   try {
-    await steps(page, markReady);
-    await pause(page, 1200);
+    await steps(rec.page, markReady);
+    await pause(rec.page, 1200);
   } catch (error) {
-    await page.screenshot({ path: join(tmpDir, `${name}-blad.png`) });
-    await context.close();
+    await rec.page.screenshot({ path: join(tmpDir, `${name}-blad.png`) });
+    await rec.stop();
     throw new Error(`${name}: ${error.message.split('\n')[0]}`);
   }
-  recording = false;
-  await cdp.send('Page.stopScreencast');
-  await context.close();
-  encode(name, frames, readyAt);
+  await rec.stop();
+  encode(name, rec.frames, readyAt);
 }
 
-/** Klatki o nierównych odstępach → stałe 30 kl./s (ostatnia znana klatka trwa do następnej), dwa formaty naraz. */
-function encode(name, frames, readyAt) {
-  if (frames.length === 0) throw new Error(`${name}: brak klatek`);
-  const start = Math.max(frames[0].t, readyAt ?? frames[0].t);
-  const end = frames[frames.length - 1].t + 1.2;
+/**
+ * Dwa telefony naraz (Zlecam – Marek, Pomagam – Tomek) na wspólnej osi czasu → out/app/<name>-zlecam.mp4,
+ * <name>-pomagam.mp4 (sam ekran 450×975) i <name>.json ze znacznikami kroków (napisy, podświetlenie telefonu,
+ * miejsca cięcia) – złożenie w kadr robi montage.mjs.
+ */
+async function dualShot(name, steps) {
+  const left = await recorder('marek');
+  const right = await recorder('tomek');
+  let readyAt = null;
+  const marks = [];
+  const ready = () => { readyAt = Date.now() / 1000; };
+  // screen: 'home' / 'push' – montage zasłania ekran Tomka ekranem blokady (z powiadomieniem push)
+  const step = (side, text, screen) => marks.push({ t: Date.now() / 1000, side, text, screen });
+  const cut = (label) => marks.push({ t: Date.now() / 1000, cut: label });
+  try {
+    await steps(left.page, right.page, ready, step, cut);
+    await pause(left.page, 1500);
+  } catch (error) {
+    await left.page.screenshot({ path: join(tmpDir, `${name}-marek-blad.png`) }).catch(() => {});
+    await right.page.screenshot({ path: join(tmpDir, `${name}-tomek-blad.png`) }).catch(() => {});
+    await left.stop();
+    await right.stop();
+    throw new Error(`${name}: ${error.message.split('\n')[0]}`);
+  }
+  await left.stop();
+  await right.stop();
+  const start = Math.max(left.frames[0].t, right.frames[0].t, readyAt ?? 0);
+  const end = Math.max(left.frames.at(-1).t, right.frames.at(-1).t) + 0.5;
+  const x264 = ['-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-an'];
+  for (const [rec, side] of [[left, 'zlecam'], [right, 'pomagam']]) {
+    execFileSync(ffmpeg, ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+      '-vf', 'scale=450:976,setsar=1', ...x264, join(outDir, `${name}-${side}.mp4`)],
+    { input: Buffer.concat(sample(rec.frames, start, end)), maxBuffer: 1 << 30 });
+  }
+  const rel = (t) => Math.round((t - start) * 1000) / 1000;
+  writeFileSync(join(outDir, `${name}.json`), JSON.stringify({
+    duration: rel(end),
+    steps: marks.filter((m) => m.text).map((m) => ({ t: rel(m.t), side: m.side, text: m.text, screen: m.screen })),
+    cuts: Object.fromEntries(marks.filter((m) => m.cut).map((m) => [m.cut, rel(m.t)])),
+  }, null, 2));
+  console.log(`✓ ${name}: ${(end - start).toFixed(1)} s → out/app/${name}-zlecam.mp4, ${name}-pomagam.mp4, ${name}.json`);
+}
+
+/** Klatki o nierównych odstępach → stałe 30 kl./s (ostatnia znana klatka trwa do następnej). */
+function sample(frames, start, end) {
   const jpgs = [];
   for (let t = start, i = 0; t <= end; t += 1 / FPS) {
     while (i + 1 < frames.length && frames[i + 1].t <= t) i++;
     jpgs.push(frames[i].jpg);
   }
+  return jpgs;
+}
+
+/** Jedno ujęcie → MP4 w dwóch formatach naraz. */
+function encode(name, frames, readyAt) {
+  if (frames.length === 0) throw new Error(`${name}: brak klatek`);
+  const start = Math.max(frames[0].t, readyAt ?? frames[0].t);
+  const jpgs = sample(frames, start, frames[frames.length - 1].t + 1.2);
   const x264 = ['-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-an'];
   execFileSync(ffmpeg, ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-filter_complex', '[0:v]split=2[a][b];'
@@ -155,6 +212,15 @@ async function clickButton(page, name) {
 /** Pasek z tytułem ogłoszenia w szczegółach – znak, że strona się wczytała. */
 const detailsLoaded = (page) => page.locator('app-announcement-content').getByText('Cieknący kran w kuchni').first().waitFor({ timeout: 15000 });
 const detailsUrl = () => `${BASE}/announcements/${state.announcementId}`;
+/** Termin oferty: 17:30–18:00 (po pracy) – dziś, a gdy już za późno, jutro (termin nie może być w przeszłości). */
+function soon() {
+  const p = (n) => String(n).padStart(2, '0');
+  const fmt = (d) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  const d = new Date();
+  if (d.getHours() * 60 + d.getMinutes() > 16 * 60 + 30) d.setDate(d.getDate() + 1);
+  d.setHours(17, 30, 0, 0);
+  return [fmt(d), fmt(new Date(d.getTime() + 1800_000))];
+}
 const today = (hhmm) => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${hhmm}`; };
 
 /** Token użytkownika demo z zapisanej sesji (localStorage icanhelp.auth) – do sprzątania przez API. */
@@ -405,12 +471,126 @@ const SHOTS = {
       await pause(page, 2500);
     });
   },
+
+  /*
+   * Dwa telefony naraz – zamiast ujęć 3–6: Tomek dostaje powiadomienie i składa ofertę, u Marka oferta pojawia się
+   * sama (hub), Marek przyjmuje, Tomek zaczyna; [cięcie „przerwa” – w reklamie scena naprawy] Tomek zgłasza wykonanie,
+   * Marek potwierdza i ocenia. Wymaga świeżego ogłoszenia z ujęcia `zlecam`.
+   */
+  async dwa() {
+    await dualShot('dwa', async (marek, tomek, ready, step, cut) => {
+      await marek.goto(detailsUrl());
+      await detailsLoaded(marek);
+      // Tomek ma już otwarte ogłoszenie, ale przez pierwsze dwa kroki zasłania je ekran blokady telefonu z powiadomieniem
+      // push (rysuje montage.mjs, `screen`) – po „dotknięciu” powiadomienia widać od razu wczytane ogłoszenie.
+      await tomek.goto(detailsUrl());
+      await detailsLoaded(tomek);
+      await pause(tomek, 1000);
+      ready();
+      step('oba', ['Marek dodał zlecenie: cieknący kran, 30 zł', 'Tomek, hydraulik, kończy pracę'], 'home'); // napis przy każdym z telefonów
+      await pause(tomek, 3000);
+      step('pomagam', 'Dostaje powiadomienie: zlecenie na jego trasie z pracy do domu', 'push');
+      await pause(tomek, 3500);
+      step('pomagam', 'Otwiera ogłoszenie');
+      await pause(tomek, 1800);
+      await tomek.mouse.wheel(0, 400);
+      await pause(tomek, 1000);
+      step('pomagam', 'Fachowym okiem widzi więcej pracy – proponuje 35 zł zamiast 30');
+      await clickButton(tomek, 'Złóż ofertę');
+      const modal = tomek.locator('ion-modal');
+      const price = modal.locator('ion-input[label="Cena (zł)"] input');
+      await price.waitFor();
+      await pause(tomek, 700);
+      await price.fill('');
+      await type(tomek, price, '35', 150);
+      const [from, to] = soon();
+      await modal.locator('ion-input[label="Od"] input').fill(from);
+      await pause(tomek, 500);
+      await modal.locator('ion-input[label="Do"] input').fill(to);
+      await pause(tomek, 500);
+      await type(tomek, modal.locator('ion-textarea[label="Wiadomość (opcjonalnie)"] textarea'), 'Trzeba wymienić uszczelkę i głowicę – mam je w aucie.', 35);
+      await pause(tomek, 900);
+      await modal.locator('ion-button', { hasText: 'Wyślij' }).click();
+      if (await tomek.locator('ion-alert').waitFor({ timeout: 2500 }).then(() => true, () => false)) await confirmAlert(tomek);
+      await tomek.getByText('Czeka na odpowiedź').first().waitFor({ timeout: 15000 });
+      // U Marka oferta pojawia się sama (powiadomienie z huba przeładowuje ekran).
+      const thread = marek.locator('ion-list.negotiations ion-item').first();
+      await thread.waitFor({ timeout: 20000 });
+      step('zlecam', 'U Marka oferta pojawia się od razu');
+      await thread.scrollIntoViewIfNeeded();
+      await pause(marek, 2200);
+      await thread.click();
+      await marek.waitForURL(/\/conversations\//, { timeout: 15000 });
+      await marek.locator('ion-button', { hasText: 'Przyjmij' }).first().waitFor({ timeout: 15000 });
+      await pause(marek, 1500);
+      step('zlecam', 'Marek przyjmuje ofertę jednym kliknięciem');
+      await clickButton(marek, 'Przyjmij');
+      await confirmAlert(marek);
+      await pause(marek, 1500);
+      step('pomagam', 'Tomek ma zlecenie – wpadnie po drodze z pracy do domu');
+      await pause(tomek, 4000);
+      step('pomagam', 'Wracając z pracy zajeżdża do Marka i zaczyna');
+      await back(tomek, 'Rozpocznij zlecenie');
+      await pause(tomek, 1200);
+      await clickButton(tomek, 'Rozpocznij zlecenie');
+      await confirmAlert(tomek);
+      await back(marek, 'Cieknący kran w kuchni'); // Marek wraca do szczegółów (widać „W trakcie”)
+      await pause(tomek, 3500);
+      cut('przerwa');
+      step('pomagam', 'Po naprawie zgłasza wykonanie');
+      await pause(tomek, 1000);
+      await clickButton(tomek, 'Zgłoś wykonanie');
+      await confirmAlert(tomek);
+      const confirm = marek.locator('ion-button', { hasText: 'Potwierdź wykonanie' }).first();
+      await confirm.waitFor({ timeout: 20000 });
+      step('zlecam', 'Marek potwierdza wykonanie…');
+      await pause(marek, 1500);
+      await clickButton(marek, 'Potwierdź wykonanie');
+      await confirmAlert(marek);
+      await pause(marek, 2000);
+      step('zlecam', '…i ocenia Tomka');
+      await rate(marek, 'Oceń pomocnika', 'Szybko i w umówionej cenie. Polecam!');
+      // Pomocnik też ocenia zleceniodawcę (czy opis był rzetelny, czy zleceniodawca był na miejscu).
+      const rateClient = tomek.locator('ion-button', { hasText: 'Oceń zleceniodawcę' }).first();
+      await rateClient.waitFor({ timeout: 20000 });
+      step('pomagam', 'Tomek też ocenia Marka: czy opis był rzetelny i czy Marek czekał na miejscu');
+      await pause(tomek, 1000);
+      await rate(tomek, 'Oceń zleceniodawcę', 'Opis zgodny z prawdą, Marek czekał na miejscu.');
+      step('oba', ['Marek: kran naprawiony', 'Tomek: +35 zł po drodze do domu']);
+      await pause(marek, 3500);
+    });
+  },
 };
 
+/** Ocena drugiej strony: przycisk `button` → 5 gwiazdek → komentarz → „Wyślij ocenę”. */
+async function rate(page, button, comment) {
+  await clickButton(page, button);
+  const modal = page.locator('ion-modal');
+  await modal.locator('[aria-label="5 na 5"]').waitFor();
+  await pause(page, 800);
+  for (const n of [1, 2, 3, 4, 5]) { await modal.locator(`[aria-label="${n} na 5"]`).click(); await pause(page, 180); }
+  await type(page, modal.locator('ion-textarea textarea'), comment, 35);
+  await pause(page, 700);
+  await modal.locator('ion-button', { hasText: 'Wyślij ocenę' }).click();
+  await page.locator('ion-modal').waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
+  await pause(page, 1500);
+}
+
+/** Wstecz w aplikacji (bez przeładowania strony), aż widać `text`; gdy się nie da – otwarcie szczegółów ogłoszenia. */
+async function back(page, text) {
+  const target = page.getByText(text).first();
+  await page.goBack().catch(() => {});
+  if (await target.waitFor({ timeout: 5000 }).then(() => true, () => false)) return;
+  await page.goto(detailsUrl());
+  await detailsLoaded(page);
+}
+
+// Bez nazw: komplet do reklamy (ujęcia 3–6 zastępuje `dwa`; pojedynczo dalej można je nagrać po nazwie).
 const wanted = process.argv.slice(2);
+const DEFAULT = ['sprzatanie', 'alert', 'trasa', 'zlecam', 'dwa'];
 try {
   for (const [name, run] of Object.entries(SHOTS)) {
-    if (wanted.length === 0 || wanted.includes(name)) await run();
+    if (wanted.length === 0 ? DEFAULT.includes(name) : wanted.includes(name)) await run();
   }
 } finally {
   await browser.close();

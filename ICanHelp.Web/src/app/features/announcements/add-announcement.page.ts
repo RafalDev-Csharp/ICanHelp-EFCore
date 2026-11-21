@@ -15,11 +15,14 @@ import type { ViewWillEnter } from '@ionic/angular';
 import { map, switchMap } from 'rxjs';
 
 import { AnnouncementsClient } from '../../core/api/api-client';
+import { AuthService } from '../../core/auth/auth.service';
+import { onAuthChange } from '../../core/auth/on-auth-change';
 import { CategoriesService } from '../../core/categories/categories.service';
 import { PushService } from '../../core/pwa/push.service';
 import { ToastService } from '../../core/ui/toast.service';
 import { BrandComponent } from '../../shared/components/brand/brand.component';
 import { NotificationsBellComponent } from '../../shared/components/notifications-bell/notifications-bell.component';
+import { SignInPromptComponent } from '../auth/sign-in-prompt.component';
 
 import { toCreateCommand } from './form/announcement-form';
 import { AnnouncementFormState } from './form/announcement-form-state';
@@ -47,6 +50,7 @@ import { syncPhotos } from './form/photo-upload';
     IonButton,
     IonSpinner,
     AnnouncementFormComponent,
+    SignInPromptComponent,
   ],
 })
 export class AddAnnouncementPage implements ViewWillEnter {
@@ -55,11 +59,24 @@ export class AddAnnouncementPage implements ViewWillEnter {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly push = inject(PushService);
+  protected readonly auth = inject(AuthService);
 
   /** Pola, miejsce i zdjęcia nowego ogłoszenia. */
   readonly draft = new AnnouncementFormState(inject(NonNullableFormBuilder));
 
+  constructor() {
+    // Zalogowanie z zaproszenia w zakładce (widok zostaje w pamięci) – formularz potrzebuje kategorii.
+    onAuthChange((signedIn) => {
+      if (signedIn) {
+        this.categories.load().subscribe({ error: () => undefined });
+      }
+    });
+  }
+
   ionViewWillEnter(): void {
+    if (!this.auth.isAuthenticated()) {
+      return;
+    }
     this.categories.load().subscribe({ error: () => undefined });
     const copyOf = this.router.parseUrl(this.router.url).queryParams['copyOf'];
     if (typeof copyOf === 'string' && copyOf) {

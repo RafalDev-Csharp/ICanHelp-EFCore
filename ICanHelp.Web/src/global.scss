@@ -72,6 +72,13 @@
   --app-column-width: 720px;
 }
 
+// Komputer: szerzej, jak listy ogłoszeń w dużych serwisach – większe karty czyta się łatwiej.
+@media (min-width: 992px) {
+  :root {
+    --app-column-width: 960px;
+  }
+}
+
 ion-content.page-column::part(scroll) {
   padding-inline-start: calc(var(--padding-start, 0px) + max(0px, (100% - var(--app-column-width)) / 2));
   padding-inline-end: calc(var(--padding-end, 0px) + max(0px, (100% - var(--app-column-width)) / 2));

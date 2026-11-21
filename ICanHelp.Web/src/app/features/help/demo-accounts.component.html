@@ -1,0 +1,33 @@
+@if (auth.isAuthenticated()) {
+  <ion-text color="medium">
+    <p class="demo-note">Jesteś zalogowany. Żeby wypróbować konto testowe, najpierw wyloguj się w „Konto”.</p>
+  </ion-text>
+}
+<div class="demo-accounts">
+  @for (account of accounts; track account.email) {
+    <ion-card class="demo-account">
+      <ion-card-header>
+        <ion-card-title>{{ account.name }}</ion-card-title>
+        <ion-card-subtitle>{{ account.role }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p>{{ account.hint }}</p>
+        <dl class="credentials">
+          <dt>E-mail</dt>
+          <dd>{{ account.email }}</dd>
+          <dt>Hasło</dt>
+          <dd>{{ account.password }}</dd>
+        </dl>
+        @if (!auth.isAuthenticated()) {
+          <ion-button expand="block" [disabled]="signingIn() !== null" (click)="signInAs(account)">
+            @if (signingIn() === account.email) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              Zaloguj jako {{ account.name.split(' ')[0] }}
+            }
+          </ion-button>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+</div>

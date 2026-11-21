@@ -11,6 +11,13 @@
 </ion-header>
 
 <ion-content class="page-column">
+  @if (!auth.isAuthenticated()) {
+  <app-sign-in-prompt
+    icon="heart-outline"
+    heading="Ulubione ogłoszenia"
+    message="Zaloguj się, żeby zapisywać ogłoszenia serduszkiem i mieć je tutaj pod ręką."
+  ></app-sign-in-prompt>
+  } @else {
   <ion-refresher slot="fixed" (ionRefresh)="list.refresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
@@ -40,5 +47,5 @@
     ></app-announcement-card>
     }
   </ion-list>
-  } } }
+  } } } }
 </ion-content>

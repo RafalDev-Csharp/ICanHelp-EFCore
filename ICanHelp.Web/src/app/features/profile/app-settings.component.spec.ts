@@ -7,6 +7,7 @@ import type { PushState } from '../../core/pwa/push.service';
 import { PushService } from '../../core/pwa/push.service';
 import type { ThemeMode } from '../../core/theme/theme.service';
 import { ThemeService } from '../../core/theme/theme.service';
+import { HelpService } from '../help/help.service';
 
 import { AppSettingsComponent } from './app-settings.component';
 
@@ -19,6 +20,7 @@ describe('AppSettingsComponent', () => {
   };
   const push = { state: signal<PushState>('default'), busy: signal(false), enable: vi.fn(() => Promise.resolve(true)) };
   const theme = { mode: signal<ThemeMode>('system'), setMode: vi.fn() };
+  const help = { open: vi.fn(() => Promise.resolve()) };
 
   function render(): HTMLElement {
     TestBed.configureTestingModule({
@@ -28,6 +30,7 @@ describe('AppSettingsComponent', () => {
         { provide: InstallPromptService, useValue: install },
         { provide: PushService, useValue: push },
         { provide: ThemeService, useValue: theme },
+        { provide: HelpService, useValue: help },
       ],
     });
     const fixture = TestBed.createComponent(AppSettingsComponent);
@@ -95,6 +98,14 @@ describe('AppSettingsComponent', () => {
     segment.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'dark' } }));
 
     expect(theme.setMode).toHaveBeenCalledWith('dark');
+  });
+
+  it('opens the help window', () => {
+    const element = render();
+
+    (element.querySelector('[data-testid="help"]') as HTMLElement).click();
+
+    expect(help.open).toHaveBeenCalledTimes(1);
   });
 
   it('hides push for a signed-out user', () => {

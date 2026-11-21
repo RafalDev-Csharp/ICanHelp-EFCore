@@ -23,9 +23,9 @@ import { mailUnreadOutline, notificationsOutline, starOutline } from 'ionicons/i
 import { AuthService } from '../../core/auth/auth.service';
 import { PushService } from '../../core/pwa/push.service';
 import { BrandComponent } from '../../shared/components/brand/brand.component';
-import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { NotificationsBellComponent } from '../../shared/components/notifications-bell/notifications-bell.component';
 import { parseApiDate } from '../../shared/pipes/time-ago.pipe';
+import { SignInPromptComponent } from '../auth/sign-in-prompt.component';
 
 import { AppSettingsComponent } from './app-settings.component';
 
@@ -55,7 +55,7 @@ import { AppSettingsComponent } from './app-settings.component';
     IonNote,
     IonButton,
     IonSpinner,
-    EmptyStateComponent,
+    SignInPromptComponent,
     AppSettingsComponent,
   ],
 })

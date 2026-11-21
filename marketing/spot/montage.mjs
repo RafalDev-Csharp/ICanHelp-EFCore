@@ -47,11 +47,12 @@ const segments = [
   { kind: 'app', src: '2-zlecam', speed: 2.5, tag: 'Zlecam', text: 'Opisz, co się zepsuło, podaj cenę i miejsce' },
   { kind: 'app', src: '1-alert', speed: 2.5, tag: 'Pomagam', text: 'Fachowiec ustawia alert na swoją okolicę' },
   { kind: 'app', src: '1b-trasa', speed: 2.6, tag: 'Pomagam', text: 'Albo na trasę, którą i tak jeździ – np. z pracy do domu' },
-  { kind: 'app', src: '3-oferta', speed: 2.5, tag: 'Pomagam', text: 'Dostaje powiadomienie i składa ofertę' },
-  { kind: 'app', src: '4-przyjecie', speed: 1.6, tag: 'Zlecam', text: 'Przyjmujesz ofertę jednym kliknięciem' },
-  { kind: 'app', src: '5-realizacja', speed: 2.5, tag: 'Pomagam', text: 'Przyjeżdża i zaczyna pracę' },
-  { kind: 'ai', src: ai('scene A, about 2 sec'), ss: 0, dur: 5.15, fix: HAILUO, mute: true, money: { text: '+35 zł', at: 3.3, x: 470, y: 150 } },
-  { kind: 'app', src: '6-potwierdzenie', speed: 2.5, tag: 'Zlecam', text: 'Potwierdzasz wykonanie i wystawiasz ocenę' },
+  // dwa telefony naraz (record-app.mjs `dwa`): oferta → przyjęcie → start, [naprawa – klip AI], wykonanie → potwierdzenie → ocena
+  { kind: 'dual', src: 'dwa', to: 'przerwa' },
+  // od chwili, gdy z kranu leci woda (wcześniej klucz pod zlewem), do uścisku dłoni; +35 zł przy fachowcu, 👍 przy zleceniodawcy
+  { kind: 'ai', src: ai('scene A, about 2 sec'), ss: 2.05, dur: 3.1, fix: HAILUO, mute: true,
+    money: { text: '+35 zł', at: 1.25, x: 470, y: 150 }, thumb: { text: '👍', at: 1.55, x: 1660, y: 40 } },
+  { kind: 'dual', src: 'dwa', from: 'przerwa' },
   // animacja ze spotu (icanhelp-spot.html?reklama): pomocnik po drodze zgarnia trzy zlecenia, przy każdym dźwięk kasy
   { kind: 'ai', src: join(tmp, 'po-drodze.mp4'), spotScene: 'Pomagam: zlecenia po drodze', ss: 0, dur: 7.5, fix: '', mute: true, chings: [1.75, 3.4, 4.55] },
   { kind: 'ai', src: ai('dreamina'), ss: 0, dur: 5.05, fix: DREAMINA, mute: true },
@@ -62,7 +63,33 @@ function probeDuration(file) {
   const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' });
   return Number(r.stdout.trim());
 }
+// Scena z dwoma telefonami: kawałek nagrania między znacznikami kroków (dwa.json), każdy krok z własnym
+// przyspieszeniem – najwyżej DUAL_MAX_SPEED, ale napis zostaje na ekranie co najmniej DUAL_MIN_SHOW s; ostatni krok wolniej.
+const DUAL_MAX_SPEED = 2.3;
+const DUAL_MIN_SHOW = 2.6;
+function planDual(s) {
+  const m = JSON.parse(readFileSync(join(appDir, `${s.src}.json`), 'utf8'));
+  const from = s.from ? m.cuts[s.from] : 0;
+  const to = s.to ? m.cuts[s.to] : m.duration;
+  const steps = m.steps.filter((x) => x.t >= from - 0.05 && x.t < to - 0.05);
+  let t = 0;
+  s.pieces = steps.map((x, k) => {
+    const a = k === 0 ? from : x.t;
+    const b = k + 1 < steps.length ? steps[k + 1].t : to;
+    const last = !s.to && k === steps.length - 1;
+    const speed = last ? 1.5 : Math.min(DUAL_MAX_SPEED, Math.max(1, (b - a) / DUAL_MIN_SHOW));
+    const out = Math.round(((b - a) / speed) * 30) / 30;
+    const piece = { a, b, speed, out, at: t, side: x.side, text: x.text, screen: x.screen };
+    t += out;
+    return piece;
+  });
+  s.out = t;
+}
 for (const s of segments) {
+  if (s.kind === 'dual') {
+    planDual(s);
+    continue;
+  }
   if (s.kind === 'app') {
     s.dur = probeDuration(join(appDir, `${s.src}-16x9.mp4`)) - 0.05;
     s.ss = 0;
@@ -99,10 +126,10 @@ const css = `
   .chips { display: flex; gap: .6em; }
   .chips span { padding: .3em .9em; border-radius: 999px; background: rgba(255,255,255,.95); color: #d9620a; font-weight: 800; }
 `;
-/** Plakietka z kwotą przy fachowcu (zarobek pomocnika). */
-function moneyHtml(money, f) {
+/** Plakietka z kwotą przy fachowcu (zarobek pomocnika) albo – `light` – kciuk w górę przy zleceniodawcy. */
+function moneyHtml(money, f, light = false) {
   const [x, y, size] = f === 'h' ? [money.x, money.y, 84] : [money.x * 0.5625, 656 + money.y * 0.5625, 60];
-  return `<div style="position:absolute;left:${x}px;top:${y}px;padding:.14em .5em;border-radius:.4em;background:#1f9d4c;color:#fff;
+  return `<div style="position:absolute;left:${x}px;top:${y}px;padding:.14em .5em;border-radius:.4em;background:${light ? '#fff' : '#1f9d4c'};color:#fff;${light ? "font-family:'Segoe UI Emoji',sans-serif;" : ''}
     font-size:${size}px;font-weight:900;letter-spacing:.01em;box-shadow:0 .08em .35em rgba(0,0,0,.35);border:.05em solid rgba(255,255,255,.9)">${money.text}</div>`;
 }
 function pillHtml(text, f) {
@@ -137,18 +164,141 @@ function cardHtml(card, f) {
       <div class="chips" style="font-size:${40 * big}px"><span>Zlecam</span><span>Pomagam</span></div></div>`;
 }
 
+// ---------- Dwa telefony: układ kadru ----------
+// Ekrany 450×976 skalowane do sw × sh; l / r – lewa krawędź ekranu Zlecam / Pomagam, y – górna; B – ramka, R – zaokrąglenie.
+const DUAL = {
+  h: { sw: 434, sh: 941, y: 70, l: 473, r: 1013, B: 14, R: 34 },
+  v: { sw: 470, sh: 1019, y: 500, l: 35, r: 575, B: 14, R: 38 },
+};
+const SIDES = {
+  zlecam: { tag: 'Zlecam', name: 'Marek', who: 'potrzebuje pomocy', color: '#e8650c', bg: '#ffe6d3' },
+  pomagam: { tag: 'Pomagam', name: 'Tomek', who: 'zna się na rzeczy i chce dorobić', color: '#1f9d4c', bg: '#dcf2e6' },
+};
+const phoneBox = (g, side, pad = 0) => {
+  const x = (side === 'zlecam' ? g.l : g.r) - g.B - pad;
+  return { x, y: g.y - g.B - pad, w: g.sw + 2 * (g.B + pad), h: g.sh + 2 * (g.B + pad), r: g.R + g.B + pad };
+};
+const tagHtml = (side, size) =>
+  `<span class="tag" style="font-size:${size}px;background:${SIDES[side].color};color:#fff">${SIDES[side].tag}</span>`;
+/** Tło sceny: dwie połowy w kolorach stron, podpisy osób, cień pod telefonami (pod nagraniem). */
+function dualBgHtml(f) {
+  const g = DUAL[f];
+  const shadows = ['zlecam', 'pomagam'].map((side) => {
+    const b = phoneBox(g, side);
+    return `<div style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border-radius:${b.r}px;background:#1c1c1e;box-shadow:0 24px 60px rgba(60,30,0,.35)"></div>`;
+  });
+  const halves = `<div style="position:absolute;left:0;top:0;width:50%;height:100%;background:${SIDES.zlecam.bg}"></div>
+    <div style="position:absolute;right:0;top:0;width:50%;height:100%;background:${SIDES.pomagam.bg}"></div>`;
+  const brand = (size) => `<div class="brand" style="color:#1c1c1e;font-size:${size}px">${logo}<span>I can help U</span></div>`;
+  if (f === 'h') {
+    const panel = (side, x, w) => `<div style="position:absolute;left:${x}px;top:90px;width:${w}px;display:flex;flex-direction:column;gap:14px">
+      <div>${tagHtml(side, 36)}</div>
+      <div style="font-size:60px;font-weight:900;color:#1c1c1e;line-height:1">${SIDES[side].name}</div>
+      <div style="font-size:32px;font-weight:600;color:#3a3a3c;line-height:1.2">${SIDES[side].who}</div></div>`;
+    const rx = g.r + g.sw + g.B + 44;
+    return `${halves}${shadows.join('')}${panel('zlecam', 56, g.l - g.B - 56 - 44)}${panel('pomagam', rx, 1920 - rx - 50)}
+      <div style="position:absolute;right:50px;bottom:44px">${brand(36)}</div>`;
+  }
+  const head = (side) => {
+    const cx = (side === 'zlecam' ? g.l : g.r) + g.sw / 2;
+    return `<div style="position:absolute;left:${cx - 260}px;width:520px;top:340px;display:flex;align-items:center;justify-content:center;gap:16px">
+      ${tagHtml(side, 34)}<span style="font-size:46px;font-weight:900;color:#1c1c1e">${SIDES[side].name}</span></div>`;
+  };
+  return `${halves}<div style="position:absolute;left:0;top:0;right:0;height:300px;background:radial-gradient(circle at 50% 30%, #ff9a3c, #f07a12 60%, #d9620a)"></div>
+    ${shadows.join('')}${head('zlecam')}${head('pomagam')}
+    <div style="position:absolute;left:0;right:0;bottom:150px;display:flex;justify-content:center">${brand(64)}</div>`;
+}
+/** Ramki telefonów nad nagraniem (zakrywają rogi ekranu). */
+function dualFrameHtml(f) {
+  const g = DUAL[f];
+  const paths = ['zlecam', 'pomagam'].map((side) => {
+    const o = phoneBox(g, side);
+    const ix = side === 'zlecam' ? g.l : g.r;
+    const rr = (x, y, w, h, r) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}z`;
+    return `<path fill-rule="evenodd" fill="#1c1c1e" d="${rr(o.x, o.y, o.w, o.h, o.r)}${rr(ix, g.y, g.sw, g.sh, g.R)}"/>`;
+  });
+  const [w, h] = f === 'h' ? [1920, 1080] : [1080, 1920];
+  return `<svg width="${w}" height="${h}" style="position:absolute;inset:0">${paths.join('')}</svg>`;
+}
+/**
+ * Ekran blokady telefonu Tomka (telefon w kieszeni, koniec pracy), z `push` – powiadomieniem z alertu „po drodze”
+ * (tekst jak w aplikacji: alert na trasę z pracy do domu, ujęcie 1b-trasa).
+ */
+function lockScreenHtml(g, push) {
+  const u = g.sw / 450;
+  const banner = push
+    ? `<div style="position:absolute;left:${14 * u}px;right:${14 * u}px;top:${54 * u}px;padding:${16 * u}px ${18 * u}px;border-radius:${24 * u}px;
+        background:rgba(255,255,255,.97);color:#1c1c1e;box-shadow:0 ${8 * u}px ${30 * u}px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:${6 * u}px">
+        <div style="display:flex;align-items:center;gap:${10 * u}px;font-size:${17 * u}px;color:#6b6b70">
+          <span style="display:inline-block;width:${30 * u}px;height:${30 * u}px">${logo.replace('<svg', '<svg style="width:100%;height:100%;border-radius:22%"')}</span>
+          <span>I can help U · teraz</span></div>
+        <div style="font-size:${23 * u}px;font-weight:800;line-height:1.2">Nowe zlecenie na Twojej trasie</div>
+        <div style="font-size:${20 * u}px;line-height:1.3">Cieknący kran w kuchni · 30 zł<br>Hydraulika · 0,8 km od trasy praca → dom</div></div>`
+    : '';
+  return `<div style="position:absolute;left:${g.r}px;top:${g.y}px;width:${g.sw}px;height:${g.sh}px;border-radius:${g.R}px;overflow:hidden;
+      background:linear-gradient(165deg,#24476b 0%,#3d3f73 55%,#6a3f6e 100%);color:#fff;font-family:'Segoe UI',Arial,sans-serif">
+      <div style="position:absolute;top:${16 * u}px;left:${26 * u}px;right:${26 * u}px;display:flex;justify-content:space-between;font-size:${17 * u}px;font-weight:600"><span>16:42</span><span>▂▄▆ 82%</span></div>
+      <div style="position:absolute;top:${push ? 330 * u : 170 * u}px;width:100%;text-align:center;font-size:${104 * u}px;font-weight:300;line-height:1">16:42</div>
+      ${banner}</div>`;
+}
+
+/** Krok: napis (przy aktywnym telefonie albo wspólny), obwódka aktywnego telefonu, przygaszony drugi ekran. */
+function dualStepHtml(f, p) {
+  const g = DUAL[f];
+  const active = p.side === 'oba' ? null : p.side;
+  let html = '';
+  if (active) {
+    const b = phoneBox(g, active, 10);
+    html += `<div style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border-radius:${b.r}px;border:7px solid ${SIDES[active].color};box-shadow:0 0 34px ${SIDES[active].color}"></div>`;
+    const other = active === 'zlecam' ? 'pomagam' : 'zlecam';
+    html += `<div style="position:absolute;left:${other === 'zlecam' ? g.l : g.r}px;top:${g.y}px;width:${g.sw}px;height:${g.sh}px;border-radius:${g.R}px;background:rgba(255,255,255,.42)"></div>`;
+  }
+  if (p.screen) html += lockScreenHtml(g, p.screen === 'push');
+  // krok „oba”: tekst [przy Zlecam, przy Pomagam]
+  const texts = Array.isArray(p.text) ? { zlecam: p.text[0], pomagam: p.text[1] } : { [active]: p.text };
+  if (f === 'h') {
+    for (const [side, text] of Object.entries(texts)) {
+      const x = side === 'zlecam' ? 56 : g.r + g.sw + g.B + 44;
+      const w = side === 'zlecam' ? g.l - g.B - 56 - 44 : 1920 - x - 50;
+      html += `<div style="position:absolute;left:${x}px;top:430px;width:${w}px;font-size:50px;font-weight:800;line-height:1.15;color:#1c1c1e">${text}</div>`;
+    }
+  } else if (active) {
+    html += `<div style="position:absolute;left:50px;right:50px;top:0;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
+      <span class="tag" style="font-size:30px">${SIDES[active].tag}</span>
+      <div class="line" style="font-size:54px">${texts[active]}</div></div>`;
+  } else {
+    const col = (side) => {
+      const cx = (side === 'zlecam' ? g.l : g.r) + g.sw / 2;
+      return `<div style="position:absolute;left:${cx - 250}px;width:500px;top:0;height:300px;display:flex;align-items:center;justify-content:center;text-align:center">
+        <div class="line" style="font-size:48px">${texts[side]}</div></div>`;
+    };
+    html += col('zlecam') + col('pomagam');
+  }
+  return html;
+}
+
 async function renderOverlays(browser) {
   for (const f of ['h', 'v']) {
     const [w, h] = f === 'h' ? [1920, 1080] : [1080, 1920];
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const shoot = async (inner, path, transparent) => {
+      await page.setContent(`<html><head><style>${css}</style></head><body style="--w:${w}px;--h:${h}px">${inner}</body></html>`);
+      await page.screenshot({ path, omitBackground: transparent });
+    };
+    if (segments.some((s) => s.kind === 'dual')) await shoot(dualFrameHtml(f), join(tmp, `frame-${f}.png`), true);
     for (const [i, s] of segments.entries()) {
+      if (s.kind === 'dual') {
+        await shoot(dualBgHtml(f), join(tmp, `ov-${f}-${i}.png`), false);
+        for (const [k, p] of s.pieces.entries()) await shoot(dualStepHtml(f, p), join(tmp, `step-${f}-${i}-${k}.png`), true);
+        continue;
+      }
       const inner =
         s.kind === 'card' ? cardHtml(s.card, f) : s.kind === 'app' ? sideHtml(s.tag, s.text, f) : pillHtml(s.text, f);
       await page.setContent(`<html><head><style>${css}</style></head><body style="--w:${w}px;--h:${h}px">${inner}</body></html>`);
       await page.screenshot({ path: join(tmp, `ov-${f}-${i}.png`), omitBackground: s.kind !== 'card' });
-      if (s.money) {
-        await page.setContent(`<html><head><style>${css}</style></head><body style="--w:${w}px;--h:${h}px">${moneyHtml(s.money, f)}</body></html>`);
-        await page.screenshot({ path: join(tmp, `money-${f}-${i}.png`), omitBackground: true });
+      for (const k of ['money', 'thumb'].filter((x) => s[x])) {
+        await page.setContent(`<html><head><style>${css}</style></head><body style="--w:${w}px;--h:${h}px">${moneyHtml(s[k], f, k === 'thumb')}</body></html>`);
+        await page.screenshot({ path: join(tmp, `${k}-${f}-${i}.png`), omitBackground: true });
       }
     }
     await page.close();
@@ -395,6 +545,32 @@ function encodeSegment(s, i, f) {
   if (s.kind === 'card') {
     const fade = s.card === 'turn' ? `fade=t=in:st=0:d=0.35,` : `fade=t=in:st=0:d=0.3,`;
     args = ['-loop', '1', '-t', d, '-i', ov, ...silent, '-filter_complex', `[0:v]scale=${W}:${H},${fade}fade=t=out:st=${(s.out - 0.3).toFixed(3)}:d=0.3,${vEnd}[v]`, '-map', '[v]', '-map', '1:a'];
+  } else if (s.kind === 'dual') {
+    // dwa ekrany: kawałki nagrania (każdy krok z własnym przyspieszeniem) → tło + ekrany + ramki + napisy kroków
+    const g = DUAL[f];
+    const n = s.pieces.length;
+    const still = (png) => ['-loop', '1', '-t', d, '-i', png];
+    const screens = [0, 1].map((j) => {
+      const outs = s.pieces.map((_, k) => `[s${j}_${k}]`).join('');
+      const parts = s.pieces.map((p, k) => `[s${j}_${k}]trim=start=${p.a.toFixed(3)}:end=${p.b.toFixed(3)},setpts=(PTS-STARTPTS)/${p.speed.toFixed(4)}[p${j}_${k}]`);
+      return `[${j}:v]split=${n}${outs};${parts.join(';')};${s.pieces.map((_, k) => `[p${j}_${k}]`).join('')}concat=n=${n}:v=1:a=0,fps=30,scale=${g.sw}:${g.sh}:flags=lanczos,setsar=1[sc${j}]`;
+    });
+    const steps = s.pieces.map((p, k) => {
+      const a = p.at.toFixed(3);
+      const b = (p.at + p.out).toFixed(3);
+      // ekran blokady przechodzi w kolejny ekran blokady bez wygaszania (inaczej na chwilę prześwituje nagranie)
+      const fade = p.screen && s.pieces[k - 1]?.screen ? '' : `,fade=t=in:st=${a}:d=0.25:alpha=1`;
+      return `[${4 + k}:v]format=rgba${fade}[o${k}];[c${k}][o${k}]overlay=0:0:enable='between(t,${a},${b})'[c${k + 1}]`;
+    });
+    args = [
+      '-i', join(appDir, `${s.src}-zlecam.mp4`), '-i', join(appDir, `${s.src}-pomagam.mp4`),
+      ...still(ov), ...still(join(tmp, `frame-${f}.png`)),
+      ...s.pieces.flatMap((_, k) => still(join(tmp, `step-${f}-${i}-${k}.png`))),
+      ...silent,
+      '-filter_complex',
+      `${screens.join(';')};[2:v]format=rgb24[bg];[bg][sc0]overlay=${g.l}:${g.y}[a0];[a0][sc1]overlay=${g.r}:${g.y}[a1];[a1][3:v]overlay=0:0[c0];${steps.join(';')};[c${n}]${vEnd}[v]`,
+      '-map', '[v]', '-map', `${4 + n}:a`,
+    ];
   } else if (s.kind === 'app') {
     const src = join(appDir, `${s.src}-${f === 'h' ? '16x9' : 'pion'}.mp4`);
     const base =
@@ -420,16 +596,20 @@ function encodeSegment(s, i, f) {
     const audio = s.mute
       ? `[2:a]anull[a]`
       : `${aIn}aresample=48000,aformat=channel_layouts=stereo,volume=${s.gain}dB,apad,atrim=duration=${d},afade=t=in:d=0.06,afade=t=out:st=${(s.out - 0.08).toFixed(3)}:d=0.08[a]`;
-    const money = s.money ? ['-loop', '1', '-t', d, '-i', join(tmp, `money-${f}-${i}.png`)] : [];
+    // plakietki (kwota przy fachowcu, kciuk przy zleceniodawcy): pojawiają się i lekko unoszą
+    const badges = ['money', 'thumb'].filter((k) => s[k]);
+    const badgeIn = badges.flatMap((k) => ['-loop', '1', '-t', d, '-i', join(tmp, `${k}-${f}-${i}.png`)]);
     const mIdx = s.kind === 'still' || s.mute ? 3 : 2;
-    // plakietka z kwotą: pojawia się i lekko unosi
-    const moneyFx = s.money
-      ? `;[${mIdx}:v]format=rgba,fade=t=in:st=${s.money.at}:d=0.25:alpha=1[m];[c][m]overlay=x=0:y='if(lt(t,${s.money.at}),0,-36*min(1,(t-${s.money.at})/0.5))'[cm]`
-      : '';
+    const badgeFx = badges
+      .map((k, j) => {
+        const at = s[k].at;
+        return `;[${mIdx + j}:v]format=rgba,fade=t=in:st=${at}:d=0.25:alpha=1[m${j}];[c${j}][m${j}]overlay=x=0:y='if(lt(t,${at}),0,-36*min(1,(t-${at})/0.5))'[c${j + 1}]`;
+      })
+      .join('');
     args = [
-      ...video, '-loop', '1', '-t', d, '-i', ov, ...sound, ...money,
+      ...video, '-loop', '1', '-t', d, '-i', ov, ...sound, ...badgeIn,
       '-filter_complex',
-      `${base};[1:v]format=rgba,fade=t=in:st=0.25:d=0.3:alpha=1[o];[b][o]overlay=0:0[c]${moneyFx};[${s.money ? 'cm' : 'c'}]${vEnd}[v];${audio}`,
+      `${base};[1:v]format=rgba,fade=t=in:st=0.25:d=0.3:alpha=1[o];[b][o]overlay=0:0[c0]${badgeFx};[c${badges.length}]${vEnd}[v];${audio}`,
       '-map', '[v]', '-map', '[a]',
     ];
   }

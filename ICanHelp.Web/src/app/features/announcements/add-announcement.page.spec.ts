@@ -4,7 +4,9 @@ import { Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { AnnouncementsClient, CategoriesClient } from '../../core/api/api-client';
+import { writeSession } from '../../core/auth/auth-storage';
 import { PushService } from '../../core/pwa/push.service';
+import { jwt } from '../../core/testing/api-testing';
 import { provideNotificationsStub } from '../../core/testing/notifications-stub';
 import { ToastService } from '../../core/ui/toast.service';
 
@@ -17,7 +19,11 @@ describe('AddAnnouncementPage', () => {
   const toast = { error: vi.fn(), info: vi.fn(), success: vi.fn() };
   const push = { suggest: vi.fn(() => Promise.resolve()) };
 
-  function create(): AddAnnouncementPage {
+  function create(signedIn = true): { page: AddAnnouncementPage; element: HTMLElement } {
+    localStorage.clear();
+    if (signedIn) {
+      writeSession(jwt('me'));
+    }
     TestBed.configureTestingModule({
       imports: [AddAnnouncementPage],
       providers: [
@@ -36,7 +42,7 @@ describe('AddAnnouncementPage', () => {
     });
     const fixture = TestBed.createComponent(AddAnnouncementPage);
     fixture.detectChanges();
-    return fixture.componentInstance;
+    return { page: fixture.componentInstance, element: fixture.nativeElement as HTMLElement };
   }
 
   function fill(page: AddAnnouncementPage): void {
@@ -56,8 +62,16 @@ describe('AddAnnouncementPage', () => {
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
   });
 
+  it('invites an anonymous user to sign in instead of showing the form (the tab bar stays)', () => {
+    const { element } = create(false);
+
+    expect(element.querySelector('app-sign-in-prompt')).not.toBeNull();
+    expect(element.querySelector('app-announcement-form')).toBeNull();
+    expect(element.querySelector('ion-footer')).toBeNull();
+  });
+
   it('does not send an incomplete announcement', () => {
-    const page = create();
+    const { page } = create();
     page.draft.form.patchValue({ title: 'Kran' });
 
     page.submit();
@@ -68,7 +82,7 @@ describe('AddAnnouncementPage', () => {
   });
 
   it('requires a place on the map', () => {
-    const page = create();
+    const { page } = create();
     fill(page);
     page.draft.location.set(null);
 
@@ -80,7 +94,7 @@ describe('AddAnnouncementPage', () => {
   it('creates the announcement, uploads the photos and opens it', () => {
     client.create.mockReturnValue(of({ id: 'new-1' }));
     client.postImage.mockReturnValue(of({ id: 'img-1' }));
-    const page = create();
+    const { page } = create();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fill(page);
     const blob = new Blob(['jpeg'], { type: 'image/jpeg' });

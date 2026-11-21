@@ -63,3 +63,38 @@ h2 {
 .offers {
   font-weight: 600;
 }
+
+// Komputer (kolumna 960 px): większe zdjęcie i tekst – czytelniej, jak na listach ogłoszeń w dużych serwisach.
+@media (min-width: 992px) {
+  ion-item {
+    --padding-top: 6px;
+    --padding-bottom: 6px;
+  }
+
+  ion-thumbnail {
+    --size: 120px;
+    --border-radius: 10px;
+  }
+
+  .no-photo {
+    border-radius: 10px;
+    font-size: 36px;
+  }
+
+  ion-label {
+    margin-inline-start: 8px;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+  }
+
+  p {
+    font-size: 0.95rem;
+  }
+
+  .price {
+    font-size: 1.25rem;
+  }
+}

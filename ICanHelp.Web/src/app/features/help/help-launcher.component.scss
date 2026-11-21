@@ -1,0 +1,118 @@
+// `edge` – złoty „języczek” przy prawej krawędzi, tylko na komputerze: po wejściu z napisem, potem samo „?”.
+// `inline` – małe okrągłe „?” w wierszu filtrów „Szukaj”, tylko na telefonie (nie zasłania ogłoszeń).
+:host(.edge) {
+  display: none;
+  position: fixed;
+  right: 0;
+  top: 42%;
+  z-index: 15; // nad treścią i paskiem zakładek, pod oknami, toastami i alertami Ionic
+}
+
+:host(.inline) {
+  display: inline-flex;
+}
+
+@media (min-width: 992px) {
+  :host(.edge) {
+    display: block;
+  }
+
+  :host(.inline) {
+    display: none;
+  }
+}
+
+.help-launcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: linear-gradient(135deg, #f9df7b 0%, #e8b923 55%, #c99a0e 100%);
+  color: #3d2c00;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--ion-color-primary);
+    outline-offset: 2px;
+  }
+
+  // Świeżo otwarta aplikacja – kilka lekkich pulsów, potem spokój.
+  &.intro {
+    animation: help-pulse 1.6s ease-in-out 3;
+  }
+}
+
+:host(.edge) .help-launcher {
+  padding: 8px 10px 8px 12px;
+  border-radius: 22px 0 0 22px;
+  box-shadow: -2px 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+:host(.inline) .help-launcher {
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+
+  .mark {
+    width: auto;
+    height: auto;
+    background: none;
+  }
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+// Napis zwinięty – szerokość 0, żeby przycisk wsunął się do krawędzi; wraca po najechaniu myszą lub fokusie.
+.label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.3s ease;
+}
+
+.help-launcher.intro .label,
+.help-launcher:hover .label,
+.help-launcher:focus-visible .label {
+  max-width: 160px;
+}
+
+@keyframes help-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+  50% {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 6px rgba(232, 185, 35, 0.8));
+  }
+}
+
+// Języczek przy krawędzi rośnie w lewo, nie poza ekran.
+:host(.edge) .help-launcher {
+  transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-launcher.intro {
+    animation: none;
+  }
+
+  .label {
+    transition: none;
+  }
+}

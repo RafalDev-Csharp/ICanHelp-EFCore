@@ -1,0 +1,73 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Jak to działa?</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="close()">Zamknij</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="help">
+    <p class="help-lead">
+      <strong>ICanHelp</strong> łączy sąsiadów: ktoś potrzebuje drobnej pomocy (cieknący kran, malowanie, porada), a
+      ktoś inny – najlepiej mieszkający albo przejeżdżający w pobliżu – składa ofertę z ceną.
+    </p>
+
+    <section class="help-section">
+      <h2>Wypróbuj bez zakładania konta</h2>
+      <p class="help-muted">
+        Zaloguj się jednym z kont testowych – najlepiej w dwóch przeglądarkach naraz, żeby zobaczyć obie strony.
+      </p>
+      <app-demo-accounts (signedIn)="close()"></app-demo-accounts>
+    </section>
+
+    @if (videos.length > 0) {
+      <section class="help-section">
+        <h2>Filmy</h2>
+        <div class="videos">
+          @for (video of videos; track video.url) {
+            <ion-item [href]="video.url" target="_blank" rel="noopener" [detail]="true" lines="none" class="video">
+              <ion-icon name="logo-youtube" slot="start" aria-hidden="true"></ion-icon>
+              <ion-label>
+                {{ video.title }}
+                @if (video.note) {
+                  <p>{{ video.note }}</p>
+                }
+              </ion-label>
+            </ion-item>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="help-section">
+      <h2>Krok po kroku</h2>
+      <ol class="steps">
+        @for (step of steps; track step.title) {
+          <li class="step">
+            <ion-icon [name]="step.icon" aria-hidden="true"></ion-icon>
+            <div>
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.text }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="help-section">
+      <h2>Coś nie działa?</h2>
+      <ion-accordion-group>
+        @for (item of faq; track item.question) {
+          <ion-accordion [value]="item.question">
+            <ion-item slot="header">
+              <ion-label class="ion-text-wrap">{{ item.question }}</ion-label>
+            </ion-item>
+            <div class="ion-padding" slot="content">{{ item.answer }}</div>
+          </ion-accordion>
+        }
+      </ion-accordion-group>
+    </section>
+  </div>
+</ion-content>

@@ -19,6 +19,8 @@ import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 import type { AnnouncementDto } from '../../core/api/api-client';
 import { AnnouncementsClient } from '../../core/api/api-client';
+import { AuthService } from '../../core/auth/auth.service';
+import { onAuthChange } from '../../core/auth/on-auth-change';
 import { CategoriesService } from '../../core/categories/categories.service';
 import { BrandComponent } from '../../shared/components/brand/brand.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -29,6 +31,7 @@ import { RemoteList } from '../../shared/data/remote-list';
 import { LikeToggleService } from '../announcements/likes/like-toggle.service';
 import { LikesService } from '../announcements/likes/likes.service';
 import { AnnouncementCardComponent } from '../announcements/list/announcement-card.component';
+import { SignInPromptComponent } from '../auth/sign-in-prompt.component';
 
 /** Najwyżej tyle polubionych ogłoszeń wczytujemy naraz (każde to osobne żądanie). */
 export const MAX_LIKED_SHOWN = 50;
@@ -57,11 +60,13 @@ export const MAX_LIKED_SHOWN = 50;
     LoadingComponent,
     LoadFailedComponent,
     AnnouncementCardComponent,
+    SignInPromptComponent,
   ],
 })
 export class LikedAnnouncementsPage implements ViewWillEnter {
   private readonly client = inject(AnnouncementsClient);
   private readonly categories = inject(CategoriesService);
+  protected readonly auth = inject(AuthService);
   protected readonly likes = inject(LikesService);
   protected readonly likeToggle = inject(LikeToggleService);
 
@@ -71,9 +76,16 @@ export class LikedAnnouncementsPage implements ViewWillEnter {
 
   constructor() {
     addIcons({ heartOutline });
+    onAuthChange((signedIn) => (signedIn ? this.load() : this.list.items.set([])));
   }
 
   ionViewWillEnter(): void {
+    if (this.auth.isAuthenticated()) {
+      this.load();
+    }
+  }
+
+  private load(): void {
     this.categories.load().subscribe({ error: () => undefined });
     this.list.reload();
   }

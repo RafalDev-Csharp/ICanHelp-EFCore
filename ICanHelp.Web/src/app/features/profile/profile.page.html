@@ -18,14 +18,11 @@
   </ion-header>
 
   @if (!auth.isAuthenticated()) {
-  <app-empty-state
+  <app-sign-in-prompt
     icon="person-circle-outline"
     heading="Nie jesteś zalogowany"
     message="Zaloguj się, żeby dodawać ogłoszenia, składać oferty i rozmawiać z sąsiadami."
-  >
-    <ion-button routerLink="/login" [queryParams]="{ returnUrl: '/profile' }">Zaloguj się</ion-button>
-    <ion-button fill="clear" routerLink="/register" [queryParams]="{ returnUrl: '/profile' }"> Załóż konto </ion-button>
-  </app-empty-state>
+  ></app-sign-in-prompt>
   <app-app-settings></app-app-settings>
   } @else { @let user = auth.currentUser(); @if (user) {
   <ion-list inset="true">

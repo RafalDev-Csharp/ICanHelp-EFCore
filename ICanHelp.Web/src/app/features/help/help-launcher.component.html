@@ -1,0 +1,13 @@
+<button
+  type="button"
+  class="help-launcher"
+  [class.intro]="intro()"
+  aria-label="Jak to działa? Pomoc i konta testowe"
+  title="Jak to działa?"
+  (click)="help.open()"
+>
+  <span class="mark" aria-hidden="true">?</span>
+  @if (variant() === 'edge') {
+    <span class="label">Jak to działa?</span>
+  }
+</button>

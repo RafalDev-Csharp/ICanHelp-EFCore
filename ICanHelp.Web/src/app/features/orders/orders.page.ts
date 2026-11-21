@@ -28,6 +28,7 @@ import { of, switchMap } from 'rxjs';
 import type { AnnouncementDto, MyConversationDto, OfferParty } from '../../core/api/api-client';
 import { AnnouncementsClient, ConversationsClient } from '../../core/api/api-client';
 import { AuthService } from '../../core/auth/auth.service';
+import { onAuthChange } from '../../core/auth/on-auth-change';
 import { CategoriesService } from '../../core/categories/categories.service';
 import { reloadOnActivity } from '../../core/notifications/reload-on-activity';
 import { BrandComponent } from '../../shared/components/brand/brand.component';
@@ -37,6 +38,7 @@ import { LoadingComponent } from '../../shared/components/load-state/loading.com
 import { NotificationsBellComponent } from '../../shared/components/notifications-bell/notifications-bell.component';
 import { PagedList } from '../../shared/data/remote-list';
 import { AnnouncementCardComponent } from '../announcements/list/announcement-card.component';
+import { SignInPromptComponent } from '../auth/sign-in-prompt.component';
 import { ConversationItemComponent } from '../conversations/conversation-item.component';
 
 import type { OrderGroupKey } from './order-groups';
@@ -91,12 +93,13 @@ interface OrderGroupView {
     LoadFailedComponent,
     AnnouncementCardComponent,
     ConversationItemComponent,
+    SignInPromptComponent,
   ],
 })
 export class OrdersPage implements ViewWillEnter {
   private readonly announcementsClient = inject(AnnouncementsClient);
   private readonly conversationsClient = inject(ConversationsClient);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly categories = inject(CategoriesService);
 
   readonly role = signal<OfferParty>('Client');
@@ -142,6 +145,15 @@ export class OrdersPage implements ViewWillEnter {
       (activity) => !!activity.conversationId,
       () => this.current().reload(),
     );
+    // Bez logowania zakładka pokazuje „Zaloguj się”; po zalogowaniu – dane, po wylogowaniu – czyścimy cudze.
+    onAuthChange((signedIn) => {
+      if (signedIn) {
+        this.load();
+      } else {
+        this.mine.items.set([]);
+        this.helping.items.set([]);
+      }
+    });
   }
 
   toggleFinished(): void {
@@ -150,6 +162,12 @@ export class OrdersPage implements ViewWillEnter {
 
   /** Przy każdym wejściu – po akcji w szczegółach albo w wątku status mógł się zmienić. */
   ionViewWillEnter(): void {
+    if (this.auth.isAuthenticated()) {
+      this.load();
+    }
+  }
+
+  private load(): void {
     this.categories.load().subscribe({ error: () => undefined });
     this.current().reload();
   }

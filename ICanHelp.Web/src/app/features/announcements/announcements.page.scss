@@ -21,6 +21,21 @@
   }
 }
 
+/* Wąski telefon: „Blisko mnie” bez wersalików, żeby „?” (pomoc) zmieściło się w tym samym wierszu. */
+@media (max-width: 420px) {
+  .filters {
+    gap: 6px;
+    padding-inline: 6px;
+
+    .near-me {
+      --padding-start: 10px;
+      --padding-end: 10px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+  }
+}
+
 /* Duże, podpisane przyciski Lista / Mapa – czytelne i łatwe do trafienia palcem (min. 44 px wysokości). */
 .view-switch {
   flex: 0 0 auto;

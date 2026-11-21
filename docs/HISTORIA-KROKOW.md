@@ -510,5 +510,17 @@
   w tle na 5080 – adres `*.trycloudflare.com` wypisany na zielono, log `.verify\cloudflared.log`, Ctrl+C zamyka oba;
   osobne `dotnet run` niepotrzebne). Sprawdzone: `/health` 200 lokalnie i przez tunel.
   Uprawnienia: `.claude/settings.json` – reguły `PowerShell(…)` dla verify / dotnet / npm / git i odczytu przeglądarki.
+- [x] Pomoc i pasek bez logowania (20.11.2026): korzenie zakładek Ulubione / Dodaj / Zlecenia bez `authGuard` – bez
+  logowania pokazują w środku `app-sign-in-prompt` (`features/auth`: Zaloguj / Załóż konto z `returnUrl` = ta zakładka,
+  „Wypróbuj na koncie testowym”), więc dolny pasek nie znika; `onAuthChange` (`core/auth`) – po zalogowaniu widok
+  zakładki (trzymany przez Ionic w pamięci) wczytuje dane, po wylogowaniu czyści cudze. Głębsze ekrany (`/conversations/all`,
+  wątki, alerty…) dalej przez `authGuard` → `/login`. Konto używa tego samego zaproszenia. Nowy obszar `features/help`:
+  złoty przycisk `app-help-launcher` przy prawej krawędzi (w `TabsPage`; telefon – napis 8 s po wejściu, potem samo „?”,
+  komputer ≥ 992 px – zawsze z napisem; pulsuje, dopóki pomoc nie była otwarta – `icanhelp.help.seen`), okno
+  `HelpModalComponent` („Jak to działa?”: konta testowe, filmy, kroki, „Coś nie działa?”), treść w `help-content.ts`
+  (`DEMO_ACCOUNTS` – anna@ / marek@test.pl z `DemoDataSeeder`, `HELP_VIDEOS` – pusta lista = sekcja ukryta, `HELP_STEPS`,
+  `HELP_FAQ`), `app-demo-accounts` – „Zaloguj jako Anna / Marek” jednym kliknięciem (też na ekranie logowania).
+  e2e: pasek zostaje na `/conversations`, `/conversations/all` → logowanie, okno pomocy z kontami. Vitest 453/453,
+  e2e 4/4, lint + build zielone; ręcznie w przeglądarce (telefon i komputer): zaproszenie, okno, logowanie jako Anna.
 - [ ] Krok 16 – „jestem w okolicy” na żądanie
 - [ ] Krok 17 (później) – aplikacja w sklepach + tryb automatyczny

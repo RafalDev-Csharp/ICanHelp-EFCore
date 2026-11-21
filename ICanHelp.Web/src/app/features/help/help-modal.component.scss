@@ -1,0 +1,67 @@
+.help {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.help-lead {
+  margin-top: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.help-muted {
+  color: var(--ion-color-medium);
+  margin: 0 0 4px;
+}
+
+.help-section {
+  margin-top: 24px;
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+}
+
+.videos .video {
+  --background: var(--ion-color-light);
+  border-radius: 12px;
+  margin-bottom: 8px;
+
+  ion-icon {
+    color: #ff0000;
+  }
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px 0;
+
+  ion-icon {
+    flex: none;
+    font-size: 1.6rem;
+    color: var(--ion-color-primary);
+    margin-top: 2px;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 2px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ion-color-step-700, var(--ion-text-color));
+    line-height: 1.45;
+  }
+}
