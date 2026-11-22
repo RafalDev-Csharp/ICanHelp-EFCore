@@ -13,6 +13,12 @@ internal sealed class SignUpHandler(IUserRepository users, IUnitOfWork unitOfWor
 {
     public async Task HandleAsync(SignUp command, CancellationToken cancellationToken = default)
     {
+        // RODO: konto tylko ze zgodą na regulamin i politykę prywatności; czas zgody zapisujemy jako dowód.
+        if (!command.AcceptTerms)
+        {
+            throw new TermsNotAcceptedException();
+        }
+
         // Value objects walidują dane wejściowe (błędne dane -> wyjątek -> 400).
         var userId = new UserId(command.UserId);
         var userName = new UserName(command.UserName);
@@ -35,7 +41,9 @@ internal sealed class SignUpHandler(IUserRepository users, IUnitOfWork unitOfWor
                 throw new EmailAlreadyInUseException(email);
             }
 
-            var user = new User(userId, userName, fullName, passwordManager.Secure(password), contactData, clock.UtcNow);
+            var now = clock.UtcNow;
+            var user = new User(userId, userName, fullName, passwordManager.Secure(password), contactData, now);
+            user.AcceptTerms(now);
             if (description is not null)
             {
                 user.UpdateProfile(fullName, description, contactData);

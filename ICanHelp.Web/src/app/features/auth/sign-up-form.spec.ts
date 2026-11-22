@@ -15,6 +15,7 @@ describe('sign-up form', () => {
     city: 'Augustów',
     postalCode: '16-300',
     description: '',
+    acceptTerms: true,
   };
 
   it('starts with Poland as the country and accepts complete data', () => {
@@ -25,6 +26,17 @@ describe('sign-up form', () => {
     form.setValue(valid);
 
     expect(form.valid).toBe(true);
+  });
+
+  it('requires consent to the terms and the privacy policy', () => {
+    const form = createSignUpForm(TestBed.inject(NonNullableFormBuilder));
+    expect(form.controls.acceptTerms.value).toBe(false);
+
+    form.setValue({ ...valid, acceptTerms: false });
+
+    expect(form.valid).toBe(false);
+    expect(form.controls.acceptTerms.invalid).toBe(true);
+    expect(toSignUpCommand(valid).acceptTerms).toBe(true);
   });
 
   it('removes spaces and dashes from a phone number', () => {

@@ -68,6 +68,48 @@ public partial class Announcement
         Status = AnnouncementStatus.Cancelled;
     }
 
+    /// <summary>
+    /// The user deletes the account – this announcement must not wait for him any more:
+    /// <list type="bullet">
+    /// <item>he takes part in a job that is not finished (Accepted / InProgress) → not allowed: the other side counts
+    /// on him; he has to abandon or interrupt it first (<see cref="ActiveJobBlocksAccountDeletionException"/>);</item>
+    /// <item>his own open announcement → cancelled (it disappears from the search);</item>
+    /// <item>his pending offer on somebody else's open announcement → withdrawn, a counter-offer waiting for his
+    /// answer → rejected (the owner is notified as usual).</item>
+    /// </list>
+    /// Anything else (finished jobs, history) stays as it is.
+    /// </summary>
+    public void LeaveBeforeAccountDeletion(UserId userId, DateTime atUtc)
+    {
+        if (Status is (AnnouncementStatus.Accepted or AnnouncementStatus.InProgress) && IsParticipant(userId))
+        {
+            throw new ActiveJobBlocksAccountDeletionException(Id);
+        }
+
+        if (Status != AnnouncementStatus.Open)
+        {
+            return;
+        }
+
+        if (userId == OwnerId)
+        {
+            Cancel(userId);
+            return;
+        }
+
+        foreach (var offer in _offers.Where(o => o.HelperId == userId && o.Status == OfferStatus.Pending).ToList())
+        {
+            if (offer.ProposedBy == OfferParty.Helper)
+            {
+                WithdrawOffer(offer.Id, userId, atUtc);
+            }
+            else
+            {
+                RejectOffer(offer.Id, userId, atUtc);
+            }
+        }
+    }
+
     // ---------- exits (F11 E / G) ----------
 
     /// <summary>

@@ -26,6 +26,8 @@ export interface PromptOptions {
   maxLength: number;
   /** Komunikat, gdy tekst jest za krótki – okno zostaje otwarte. */
   tooShortMessage: string;
+  /** Rodzaj pola – domyślnie `textarea`; `password` – znaki ukryte i bez obcinania spacji. */
+  inputType?: 'textarea' | 'password';
 }
 
 /**
@@ -53,15 +55,20 @@ export class DialogService {
     return role === 'confirm' || role === 'destructive';
   }
 
-  /** Tekst wpisany przez użytkownika (bez spacji na końcach) albo `null`, gdy zamknął okno. */
+  /**
+   * Tekst wpisany przez użytkownika (bez spacji na końcach; hasło – dokładnie tak, jak wpisane) albo `null`,
+   * gdy zamknął okno.
+   */
   async prompt(options: PromptOptions): Promise<string | null> {
+    const type = options.inputType ?? 'textarea';
+    const clean = (text: string | undefined): string => (type === 'password' ? (text ?? '') : (text ?? '').trim());
     const alert = await this.alerts.create({
       header: options.header,
       message: options.message,
       inputs: [
         {
           name: 'text',
-          type: 'textarea',
+          type,
           placeholder: options.placeholder,
           attributes: { maxlength: options.maxLength },
         },
@@ -72,7 +79,7 @@ export class DialogService {
           text: options.confirmText,
           role: 'confirm',
           handler: (values: { text?: string }) => {
-            if ((values.text ?? '').trim().length < options.minLength) {
+            if (clean(values.text).length < options.minLength) {
               void this.toast.error(options.tooShortMessage);
               return false;
             }
@@ -83,7 +90,7 @@ export class DialogService {
     });
     await alert.present();
     const { data, role } = await alert.onDidDismiss<{ values?: { text?: string } }>();
-    const text = data?.values?.text?.trim() ?? '';
+    const text = clean(data?.values?.text);
     return role === 'confirm' && text.length >= options.minLength ? text : null;
   }
 }

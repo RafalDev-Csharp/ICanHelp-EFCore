@@ -19,4 +19,7 @@ public sealed record SignUp : ICommand
     public string City { get; init; } = string.Empty;
     public string PostalCode { get; init; } = string.Empty;
     public string? Description { get; init; }
+
+    /// <summary>Zgoda na regulamin i politykę prywatności (ekran „Informacje prawne”) – bez niej konta nie zakładamy.</summary>
+    public bool AcceptTerms { get; init; }
 }

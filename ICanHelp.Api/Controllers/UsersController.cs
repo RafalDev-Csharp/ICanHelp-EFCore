@@ -13,7 +13,10 @@ namespace ICanHelp.Api.Controllers;
 [Route("api/users")]
 public sealed class UsersController : ApiController
 {
-    /// <summary>Rejestracja nowego konta (rola zawsze User). Zwraca adres utworzonego użytkownika.</summary>
+    /// <summary>
+    /// Rejestracja nowego konta (rola zawsze User). Wymaga <c>acceptTerms: true</c> – zgody na regulamin i politykę
+    /// prywatności (inaczej 400 <c>TermsNotAccepted</c>). Zwraca adres utworzonego użytkownika.
+    /// </summary>
     [HttpPost("sign-up")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status201Created)]
@@ -98,6 +101,26 @@ public sealed class UsersController : ApiController
         [FromServices] IQueryHandler<GetUserById, UserDto?> handler,
         CancellationToken cancellationToken)
         => OkOrNotFound(await handler.HandleAsync(new GetUserById { UserId = CurrentUserId }, cancellationToken));
+
+    /// <summary>
+    /// Usunięcie własnego konta (RODO), potwierdzone hasłem. Dane osobowe znikają od razu: sesje, urządzenia push,
+    /// alerty, powiadomienia i polubienia – skasowane; imię, nazwa, kontakt i opis – zastąpione („Konto usunięte”).
+    /// Własne otwarte ogłoszenia – anulowane, oczekujące oferty – wycofane. Oferty, wiadomości i oceny w historii
+    /// innych osób zostają, podpisane „Konto usunięte”. Trwające zlecenie (przyjęte / w trakcie) blokuje usunięcie
+    /// (409 <c>ActiveJobBlocksAccountDeletion</c>) – najpierw rezygnacja albo przerwanie. Złe hasło – 400
+    /// <c>WrongPassword</c>. Nie da się cofnąć.
+    /// </summary>
+    [HttpDelete("me")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> DeleteMe(
+        [FromBody] DeleteAccount command,
+        [FromServices] ICommandHandler<DeleteAccount> handler,
+        CancellationToken cancellationToken)
+        => Send(command with { UserId = CurrentUserId }, handler, cancellationToken);
 
     /// <summary>Lista wszystkich kont z pełnymi danymi – tylko dla admina.</summary>
     [HttpGet]

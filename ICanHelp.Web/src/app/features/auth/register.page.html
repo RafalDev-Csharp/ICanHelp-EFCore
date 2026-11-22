@@ -112,6 +112,23 @@
       [errorText]="'Od ' + rules.description.min + ' do ' + rules.description.max + ' znaków.'"
     ></ion-textarea>
 
+    <div class="auth-consent">
+      <ion-checkbox formControlName="acceptTerms" labelPlacement="end" justify="start">
+        Akceptuję zasady korzystania i politykę prywatności
+      </ion-checkbox>
+      <ion-text color="medium">
+        <p>
+          Przeczytasz je w <a routerLink="/about">Informacjach prawnych</a>. Konto możesz w każdej chwili usunąć w
+          zakładce Konto.
+        </p>
+      </ion-text>
+      @if (form.controls.acceptTerms.touched && form.controls.acceptTerms.invalid) {
+      <ion-text color="danger">
+        <p class="auth-consent-error">Bez tej zgody nie możemy założyć konta.</p>
+      </ion-text>
+      }
+    </div>
+
     <ion-button type="submit" expand="block" [disabled]="submitting()">
       @if (submitting()) {
       <ion-spinner name="crescent"></ion-spinner>

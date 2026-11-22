@@ -14,8 +14,9 @@ internal sealed class GetUserPublicByIdHandler(ICanHelpDbContext db) : IQueryHan
 
         var user = await db.Users
             .AsNoTracking()
-            .SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
+            .SingleOrDefaultAsync(u => u.Id == id && u.DeletedAt == null, cancellationToken);
 
+        // Usunięte konto – jak nieistniejące (404).
         return user?.AsPublicDto();
     }
 }

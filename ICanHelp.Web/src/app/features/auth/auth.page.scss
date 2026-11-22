@@ -28,6 +28,18 @@
   text-align: center;
 }
 
+.auth-consent {
+  p {
+    margin: 4px 0 0 34px;
+    font-size: 0.85rem;
+  }
+
+  // Długa etykieta zgody zawija się zamiast ucinać.
+  ion-checkbox::part(label) {
+    white-space: normal;
+  }
+}
+
 ion-button ion-spinner {
   width: 20px;
   height: 20px;

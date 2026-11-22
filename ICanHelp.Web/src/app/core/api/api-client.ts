@@ -3487,7 +3487,8 @@ export class UsersClient {
     }
 
     /**
-     * Rejestracja nowego konta (rola zawsze User). Zwraca adres utworzonego użytkownika.
+     * Rejestracja nowego konta (rola zawsze User). Wymaga `acceptTerms: true` – zgody na regulamin i politykę
+    prywatności (inaczej 400 `TermsNotAccepted`). Zwraca adres utworzonego użytkownika.
      * @param body (optional) 
      * @return Created
      */
@@ -3803,6 +3804,82 @@ export class UsersClient {
             let result404: any = null;
             result404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
             return throwException("Not Found", status, _responseText, _headers, result404);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * Usunięcie własnego konta (RODO), potwierdzone hasłem. Dane osobowe znikają od razu: sesje, urządzenia push,
+    alerty, powiadomienia i polubienia – skasowane; imię, nazwa, kontakt i opis – zastąpione („Konto usunięte”).
+    Własne otwarte ogłoszenia – anulowane, oczekujące oferty – wycofane. Oferty, wiadomości i oceny w historii
+    innych osób zostają, podpisane „Konto usunięte”. Trwające zlecenie (przyjęte / w trakcie) blokuje usunięcie
+    (409 `ActiveJobBlocksAccountDeletion`) – najpierw rezygnacja albo przerwanie. Złe hasło – 400
+    `WrongPassword`. Nie da się cofnąć.
+     * @param body (optional) 
+     * @return No Content
+     */
+    deleteMe(body?: DeleteAccount | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/users/me";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDeleteMe(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDeleteMe(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDeleteMe(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            result400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
+        } else if (status === 401) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result401: any = null;
+            result401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Unauthorized", status, _responseText, _headers, result401);
+            }));
+        } else if (status === 409) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result409: any = null;
+            result409 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ProblemDetails;
+            return throwException("Conflict", status, _responseText, _headers, result409);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -4294,6 +4371,7 @@ export interface AnnouncementContactDto {
     userName: string;
     fullName: string;
     contactData: ContactDataDto;
+    isDeleted: boolean;
 }
 
 export interface AnnouncementDetailsDto {
@@ -4427,6 +4505,10 @@ export interface CreateAnnouncement {
 
 export interface CreatedDto {
     id: string;
+}
+
+export interface DeleteAccount {
+    password: string;
 }
 
 export interface DeviceDto {
@@ -4682,6 +4764,7 @@ export interface SignUp {
     city: string;
     postalCode: string;
     description: string | undefined;
+    acceptTerms: boolean;
 }
 
 export interface SubcategoryDto {

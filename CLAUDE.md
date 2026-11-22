@@ -158,7 +158,10 @@ cd ICanHelp.Web && npm ci && npm start        # http://localhost:4200 (proxy /ap
   „Zaloguj się” w zakładce), pomoc „Jak to działa?” (`features/help`: złoty przycisk, konta testowe Anna / Marek, filmy YT
   w `help-content.ts`) (Vitest 453/453, e2e 4/4). 22.11.2026: „Informacje prawne” `/about` (prawa autorskie, zasady,
   RODO, licencje – `features/legal/legal-content.ts`), „© 2026 ICanHelp” w Konto → Aplikacja; wdrożone na Azure (Vitest 457/457).
-- [x] Dokumentacja ogólna (22.11.2026): `dokumentacja/ogolna/` – 14 rozdziałów, 8 diagramów, PDF 50 stron. Dalej: szczegółowa.
+- [x] Dokumentacja ogólna (22.11.2026): `dokumentacja/ogolna/` – 14 rozdziałów, 8 diagramów, PDF ~50 stron. Dalej: szczegółowa.
+- [x] RODO (22.11.2026, F10 „Prawne”): zgoda przy rejestracji (`acceptTerms`, `TermsAcceptedAt`) i usunięcie konta
+  (`DELETE api/users/me` + hasło, anonimizacja „Konto usunięte”, migracja `UserConsentAndDeletion`; Konto → „Usuń konto”).
+  `verify.cmd`: dotnet 645/645 (Core 287, Application 233, integracyjne 125), Vitest 466/466. Wdrożyć na Azure.
 - [ ] Krok 16 – „jestem w okolicy” na żądanie → F9 (ekran) → Krok 17 (Capacitor, sklepy; opcjonalnie lokalizacja w tle)
 
 ## Jak pracować z AI (oszczędnie)

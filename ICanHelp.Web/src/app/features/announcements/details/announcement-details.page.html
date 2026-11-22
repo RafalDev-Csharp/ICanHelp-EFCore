@@ -61,6 +61,15 @@
     <ion-list-header>
       <ion-label>{{ store.isOwner() ? 'Kontakt do pomocnika' : 'Kontakt do zleceniodawcy' }}</ion-label>
     </ion-list-header>
+    @if (person.isDeleted) {
+    <ion-item lines="none" data-testid="contact-deleted">
+      <ion-icon name="person-circle-outline" slot="start" aria-hidden="true"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        <h3>{{ person.fullName }}</h3>
+        <p>Ta osoba usunęła konto – jej dane kontaktowe nie są już dostępne.</p>
+      </ion-label>
+    </ion-item>
+    } @else {
     <ion-item>
       <ion-icon name="person-circle-outline" slot="start" aria-hidden="true"></ion-icon>
       <ion-label>
@@ -76,6 +85,7 @@
       <ion-icon name="mail-outline" slot="start" aria-hidden="true"></ion-icon>
       <ion-label>{{ person.contactData.email }}</ion-label>
     </ion-item>
+    }
   </ion-list>
   }
 

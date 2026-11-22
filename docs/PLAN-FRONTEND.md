@@ -591,6 +591,12 @@ Zrobione H (13.11.2026), decyzje (do oceny autora):
       `Push:Fcm:WebAppUrl` = adres produkcyjny. Alternatywa: Azure Static Web Apps + CORS.
 - [ ] Konfiguracja produkcyjna: `Auth:SigningKey`, połączenie z bazą, Firebase, klucz ORS, dostawca kafelków map – z env, nie z repo.
 - [ ] Zdjęcia: magazyn trwały (dysk/Blob), kopie zapasowe bazy.
-- [ ] Prawne: regulamin, polityka prywatności (lokalizacja, push, e-mail), zgoda przy rejestracji, usunięcie konta (RODO) –
+- [x] Prawne: regulamin, polityka prywatności (lokalizacja, push, e-mail), zgoda przy rejestracji, usunięcie konta (RODO) –
       sprawdzić, czy backend ma usuwanie/anonimizację konta (jeśli nie – zadanie backendowe).
+      **Zrobione 22.11.2026**: treść w „Informacjach prawnych” (`/about`, `legal-content.ts`); zgoda – pole w rejestracji
+      (`acceptTerms`, bez niej 400 `TermsNotAccepted`, czas w `Users.TermsAcceptedAt`); usunięcie – Konto → „Usuń konto”
+      (ostrzeżenie + hasło) → `DELETE api/users/me`. Decyzja: **anonimizacja, nie kasowanie wiersza** – oferty, wiadomości
+      i oceny innych osób wskazują na konto, więc zostaje jako „Konto usunięte” bez danych osobowych; dane tylko tej osoby
+      (sesje, urządzenia, alerty, powiadomienia, polubienia) – skasowane; otwarte ogłoszenia – anulowane, oczekujące oferty –
+      wycofane; trwające zlecenie blokuje usunięcie (409). Szczegóły: `docs/ARCHITEKTURA.md` „Uwierzytelnianie”.
 - [ ] Monitoring błędów (np. Sentry, darmowy próg) dla frontu i API.

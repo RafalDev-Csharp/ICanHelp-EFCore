@@ -6,6 +6,9 @@ namespace ICanHelp.Core.Entities.Users;
 
 public class User
 {
+    /// <summary>Name shown instead of a deleted account (in offers, conversations, ratings).</summary>
+    public const string DeletedFullName = "Konto usunięte";
+
     public UserId Id { get; private set; }
 
     public UserName UserName { get; private set; }
@@ -20,6 +23,14 @@ public class User
 
     public Description? Description { get; private set; }
     public ContactData ContactData { get; private set; }
+
+    /// <summary>When the user accepted the terms and the privacy policy (sign-up). Null – accounts from before.</summary>
+    public DateTime? TermsAcceptedAt { get; private set; }
+
+    /// <summary>When the user deleted the account (personal data removed). Null – an active account.</summary>
+    public DateTime? DeletedAt { get; private set; }
+
+    public bool IsDeleted => DeletedAt is not null;
 
     // Required by EF Core.
     private User()
@@ -70,6 +81,36 @@ public class User
     public void Lock() => IsLocked = true;
 
     public void Unlock() => IsLocked = false;
+
+    /// <summary>Consent to the terms and the privacy policy – required at sign-up, the time is kept as proof.</summary>
+    public void AcceptTerms(DateTime acceptedAtUtc) => TermsAcceptedAt = acceptedAtUtc;
+
+    /// <summary>
+    /// The user deletes the account (GDPR „right to erasure”). The row stays – offers, messages and ratings of other
+    /// people point to it – but every personal detail is replaced: name „Konto usunięte”, unique placeholders for
+    /// the user name and e-mail (both have unique indexes), no description, no password (signing in is impossible),
+    /// locked (a token that is still valid cannot create anything). Cannot be undone.
+    /// </summary>
+    public void Delete(DateTime deletedAtUtc)
+    {
+        if (IsDeleted)
+        {
+            throw new DomainRuleException("The account is already deleted.");
+        }
+
+        var placeholder = $"usuniete-{Id.Value:N}";
+        UserName = placeholder[..30];
+        FullName = DeletedFullName;
+        Description = null;
+        ContactData = new ContactData(new Email($"{placeholder}@usuniete.invalid"), new PhoneNumber("100000000"),
+            "-", "-", "-");
+        PasswordHash = DeletedPasswordHash;
+        IsLocked = true;
+        DeletedAt = deletedAtUtc;
+    }
+
+    // Not a valid hash of any password – nobody can sign in to a deleted account.
+    private const string DeletedPasswordHash = "deleted";
 
     private static void EnsurePasswordHash(string passwordHash)
     {

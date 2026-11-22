@@ -51,7 +51,8 @@ shared/           components/ (EmptyStateComponent, `app-loading` / `app-load-fa
                   pipes/ (`price`, `distance` – km z API, `timeAgo` – „2 h temu”), text/ (`pluralPl` – „1 ocena / 2 oceny / 5 ocen”,
                   `rating-texts`, `announcement-fields` – nazwy pól ogłoszenia, `capitalize`)
 features/<obszar>/ strony i serwisy obszaru: auth (`/login`, `/register` – poza zakładkami, `?returnUrl=`; `sign-up-form.ts` –
-                  reguły, formularz i komenda rejestracji; `app-sign-in-prompt` – „Zaloguj się” w zakładce bez logowania),
+                  reguły, formularz i komenda rejestracji, zgoda `acceptTerms` (wymagana, link do `/about`);
+                  `app-sign-in-prompt` – „Zaloguj się” w zakładce bez logowania),
                   help (`app-help-launcher` – złoty przycisk: `edge` przy prawej krawędzi w `TabsPage` tylko na komputerze
                   – napis chowa się po chwili / przewinięciu; `inline` – „?” obok „Blisko mnie” tylko na telefonie;
                   też w Konto → Aplikacja; `HelpService.open()` – okno
@@ -83,7 +84,8 @@ features/<obszar>/ strony i serwisy obszaru: auth (`/login`, `/register` – poz
                   `conversation-thread.ts` – reguły wątku (`canMakeOffer`, `threadJobStep`, `readOnlyReason`),
                   `app-conversation-subject` – karta ogłoszenia u góry),
                   notifications (`/notifications` – lista, „Oznacz wszystkie”, nowe z huba na górze),
-                  profile (zakładka „Konto”, bez logowania: „Zaloguj się”; `liked-announcements` = zakładka „Ulubione” `/liked`),
+                  profile (zakładka „Konto”, bez logowania: „Zaloguj się”; „Usuń konto” – `AccountDeletionService`:
+                  ostrzeżenie → hasło → `DELETE api/users/me` → `clearSession()`; `liked-announcements` = zakładka „Ulubione” `/liked`),
                   profile/user-profile (`/users/:userId`, publiczny profil F11 G: Pomagam / Zlecam, przerwane zlecenia;
                   `profile-stats.ts` – teksty statystyk),
                   ratings (`/profile/ratings` – „Do wystawienia” · „Jako pomocnik” · „Jako zleceniodawca”, `api/me/ratings`;

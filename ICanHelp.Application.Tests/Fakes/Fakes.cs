@@ -1,3 +1,4 @@
+using ICanHelp.Application.Accounts;
 using ICanHelp.Application.DTO;
 using ICanHelp.Application.Notifications;
 using ICanHelp.Application.Security;
@@ -95,6 +96,15 @@ internal sealed class InMemoryAnnouncementRepository : IAnnouncementRepository
 
     public Task<Announcement?> GetByIdAsync(Id id, CancellationToken cancellationToken = default)
         => Task.FromResult(Announcements.SingleOrDefault(a => a.Id == id));
+
+    public Task<IReadOnlyList<Announcement>> GetUnfinishedInvolvingAsync(UserId userId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<Announcement>>(Announcements
+            .Where(a => a.Status is AnnouncementStatus.Open or AnnouncementStatus.Accepted
+                or AnnouncementStatus.InProgress)
+            .Where(a => a.OwnerId == userId || a.Offers.Any(o => o.HelperId == userId
+                && o.Status is OfferStatus.Pending or OfferStatus.Accepted))
+            .ToList());
 
     public Task AddAsync(Announcement announcement, CancellationToken cancellationToken = default)
     {
@@ -378,6 +388,18 @@ internal sealed class RecordingChannel : INotificationChannel
         }
 
         Sent.Add((userId, notification));
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Zapamiętuje, czyje dane „skasowano” (w Infrastructure – DELETE w kilku tabelach).</summary>
+internal sealed class RecordingPersonalDataEraser : IPersonalDataEraser
+{
+    public List<UserId> Erased { get; } = new();
+
+    public Task EraseAsync(UserId userId, CancellationToken cancellationToken = default)
+    {
+        Erased.Add(userId);
         return Task.CompletedTask;
     }
 }

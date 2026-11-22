@@ -241,6 +241,35 @@ describe('AnnouncementDetailsPage', () => {
     expect(announcements.getById).toHaveBeenCalledTimes(2);
   });
 
+  it('says that the other side deleted the account instead of showing an empty contact', async () => {
+    auth.isAuthenticated.set(true);
+    auth.currentUser.set({ id: 'helper-1' } as UserDto);
+    announcements.getById.mockReturnValue(
+      of(
+        announcementDetails('a1', {
+          status: 'Accepted',
+          acceptedOfferId: 'o1',
+          offers: [offerFixture('o1', { status: 'Accepted' })],
+        }),
+      ),
+    );
+    announcements.getContact.mockReturnValue(
+      of({
+        userId: 'owner-1',
+        userName: '',
+        fullName: 'Konto usunięte',
+        contactData: { email: '', phoneNumber: '', country: '', city: '', postalCode: '' },
+        isDeleted: true,
+      }),
+    );
+    const { element, render } = create();
+    await render();
+
+    const contact = element.querySelector('.contact');
+    expect(contact?.querySelector('[data-testid="contact-deleted"]')?.textContent).toContain('usunęła konto');
+    expect(contact?.querySelector('[href^="tel:"]')).toBeNull();
+  });
+
   it('gives the accepted helper the contact and the start action', async () => {
     auth.isAuthenticated.set(true);
     auth.currentUser.set({ id: 'helper-1' } as UserDto);

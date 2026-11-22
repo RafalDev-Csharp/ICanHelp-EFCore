@@ -56,7 +56,8 @@ public sealed class UsersTests
             phoneNumber = "abc",
             country = "Polska",
             city = "Kraków",
-            postalCode = "30-001"
+            postalCode = "30-001",
+            acceptTerms = true
         });
 
         await response.ShouldBeProblemAsync(HttpStatusCode.BadRequest, "InvalidPhoneNumber");

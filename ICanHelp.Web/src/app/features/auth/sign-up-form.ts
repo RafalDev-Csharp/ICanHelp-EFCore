@@ -27,6 +27,8 @@ export type SignUpForm = FormGroup<{
   city: FormControl<string>;
   postalCode: FormControl<string>;
   description: FormControl<string>;
+  /** Zgoda na regulamin i politykę prywatności (`/about`) – bez niej API nie założy konta. */
+  acceptTerms: FormControl<boolean>;
 }>;
 
 export type SignUpFormValue = ReturnType<SignUpForm['getRawValue']>;
@@ -50,6 +52,7 @@ export function createSignUpForm(fb: NonNullableFormBuilder): SignUpForm {
     city: ['', requiredText],
     postalCode: ['', requiredText],
     description: ['', [minLengthIfPresent(description.min), Validators.maxLength(description.max)]],
+    acceptTerms: [false, [Validators.requiredTrue]],
   });
 }
 
@@ -72,5 +75,6 @@ export function toSignUpCommand(value: SignUpFormValue): SignUp {
     city: value.city.trim(),
     postalCode: value.postalCode.trim(),
     description: description || undefined,
+    acceptTerms: value.acceptTerms,
   };
 }

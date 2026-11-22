@@ -145,7 +145,7 @@ internal sealed class DemoDataSeeder(IServiceProvider serviceProvider, IConfigur
                 {
                     UserId = user.Id, UserName = user.UserName, FullName = user.FullName, Email = user.Email,
                     Password = Password, PhoneNumber = user.Phone, Country = "Polska", City = user.City,
-                    PostalCode = user.PostalCode, Description = user.Description
+                    PostalCode = user.PostalCode, Description = user.Description, AcceptTerms = true
                 }, cancellationToken);
             }
 

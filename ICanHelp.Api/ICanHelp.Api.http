@@ -37,7 +37,7 @@ GET {{baseUrl}}/api/announcements/3fa85f64-5717-4562-b3fc-2c963f66afa6
 GET {{baseUrl}}/api/announcements/00000000-0000-0000-0000-000000000000
 
 ###
-# Rejestracja -> 201 + nagłówek Location
+# Rejestracja -> 201 + nagłówek Location (bez "acceptTerms": true -> 400 TermsNotAccepted)
 POST {{baseUrl}}/api/users/sign-up
 Content-Type: application/json
 
@@ -50,7 +50,8 @@ Content-Type: application/json
   "country": "Polska",
   "city": "Kraków",
   "postalCode": "30-001",
-  "description": "Złota rączka, wracam z pracy przez Podgórze."
+  "description": "Złota rączka, wracam z pracy przez Podgórze.",
+  "acceptTerms": true
 }
 
 ###
@@ -96,6 +97,17 @@ GET {{baseUrl}}/api/users/3fa85f64-5717-4562-b3fc-2c963f66afa6
 # Lista kont – tylko Admin (zwykły użytkownik -> 403, bez tokenu -> 401)
 GET {{baseUrl}}/api/users
 Authorization: Bearer {{signIn.response.body.$.accessToken}}
+
+###
+# RODO: usunięcie własnego konta, potwierdzone hasłem -> 204 (nie do cofnięcia!). Złe hasło -> 400 WrongPassword,
+# trwające zlecenie (przyjęte / w trakcie) -> 409 ActiveJobBlocksAccountDeletion. Potem logowanie -> 401.
+DELETE {{baseUrl}}/api/users/me
+Authorization: Bearer {{signIn.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "password": "Haslo123!"
+}
 
 ### ======== Krok 6: przepływ ogłoszenia ========
 # Potrzebne dwa konta: właściciel (signIn powyżej) i pomocnik (signInHelper poniżej). Pomocnika zarejestruj tak samo

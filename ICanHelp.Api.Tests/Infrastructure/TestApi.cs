@@ -46,8 +46,16 @@ public static class TestApi
         country = "Polska",
         city = "Kraków",
         postalCode = "30-001",
-        description = "Konto z testów integracyjnych."
+        description = "Konto z testów integracyjnych.",
+        acceptTerms = true
     };
+
+    /// <summary>Usunięcie konta (RODO) – DELETE z treścią (hasło do potwierdzenia).</summary>
+    public static Task<HttpResponseMessage> DeleteAccountAsync(this HttpClient client, string password)
+        => client.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "/api/users/me")
+        {
+            Content = JsonContent.Create(new { password })
+        });
 
     public static async Task<string> SignInAsync(this HttpClient client, string email, string password)
     {

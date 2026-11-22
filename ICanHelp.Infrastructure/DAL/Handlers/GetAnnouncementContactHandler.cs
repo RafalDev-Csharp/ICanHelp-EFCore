@@ -42,8 +42,14 @@ internal sealed class GetAnnouncementContactHandler(ICanHelpDbContext db)
             .AsNoTracking()
             .SingleOrDefaultAsync(u => u.Id == otherId, cancellationToken);
 
-        return other is null
-            ? null
+        if (other is null)
+        {
+            return null;
+        }
+
+        // Druga strona usunęła konto (po zakończonym / przerwanym zleceniu) – nie ma już czego pokazać.
+        return other.IsDeleted
+            ? new AnnouncementContactDto { UserId = other.Id, FullName = other.FullName, IsDeleted = true }
             : new AnnouncementContactDto
             {
                 UserId = other.Id,

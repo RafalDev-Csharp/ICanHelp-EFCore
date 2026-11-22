@@ -27,11 +27,13 @@ import { NotificationsBellComponent } from '../../shared/components/notification
 import { parseApiDate } from '../../shared/pipes/time-ago.pipe';
 import { SignInPromptComponent } from '../auth/sign-in-prompt.component';
 
+import { AccountDeletionService } from './account-deletion.service';
 import { AppSettingsComponent } from './app-settings.component';
 
 /**
- * Zakładka „Konto”: dane użytkownika, powiadomienia, alerty, ustawienia aplikacji, wylogowanie (bez logowania –
- * „Zaloguj się”). Moje ogłoszenia i polubione mają od F11 B własne zakładki („Zlecenia”, „Ulubione”).
+ * Zakładka „Konto”: dane użytkownika, powiadomienia, alerty, ustawienia aplikacji, wylogowanie i usunięcie konta
+ * (`AccountDeletionService`); bez logowania – „Zaloguj się”. Moje ogłoszenia i polubione mają od F11 B własne
+ * zakładki („Zlecenia”, „Ulubione”).
  */
 @Component({
   selector: 'app-profile',
@@ -62,6 +64,7 @@ import { AppSettingsComponent } from './app-settings.component';
 export class ProfilePage implements ViewWillEnter {
   private readonly router = inject(Router);
   private readonly push = inject(PushService);
+  private readonly accountDeletion = inject(AccountDeletionService);
   protected readonly auth = inject(AuthService);
   protected readonly loading = signal(false);
   protected readonly parseApiDate = parseApiDate;
@@ -86,5 +89,12 @@ export class ProfilePage implements ViewWillEnter {
   async signOut(): Promise<void> {
     await this.push.unregister();
     this.auth.signOut().subscribe(() => void this.router.navigateByUrl('/announcements', { replaceUrl: true }));
+  }
+
+  /** RODO: usunięcie konta (ostrzeżenie, hasło); po nim – jak po wylogowaniu – na „Szukaj”. */
+  async deleteAccount(): Promise<void> {
+    if (await this.accountDeletion.deleteAccount()) {
+      void this.router.navigateByUrl('/announcements', { replaceUrl: true });
+    }
   }
 }

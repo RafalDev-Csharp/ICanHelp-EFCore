@@ -1,3 +1,4 @@
+using ICanHelp.Application.Accounts;
 using ICanHelp.Core.Repositories;
 using ICanHelp.Infrastructure.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,7 @@ internal static class Extensions
         services.AddScoped<IAnnouncementAlertRepository, AnnouncementAlertRepository>();
 
         services.AddScoped<IUnitOfWork, SqlUnitOfWork>();
+        services.AddScoped<IPersonalDataEraser, PersonalDataEraser>();
 
         return services;
     }

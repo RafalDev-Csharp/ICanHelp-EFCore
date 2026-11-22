@@ -153,6 +153,7 @@ describe('AuthService', () => {
       city: 'Augustów',
       postalCode: '16-300',
       description: undefined,
+      acceptTerms: true,
     };
 
     const result = firstValueFrom(auth.signUp(data));

@@ -83,6 +83,16 @@ describe('DialogService', () => {
     await expect(dialogs.prompt(prompt)).resolves.toBe('Inny zakres.');
   });
 
+  it('asks for a password in a hidden field and keeps it exactly as typed', async () => {
+    dismissed = { role: 'confirm', data: { values: { text: ' tajne ' } } };
+
+    const password = await dialogs.prompt({ ...prompt, minLength: 1, inputType: 'password' });
+
+    expect(password).toBe(' tajne ');
+    const options = alerts.create.mock.calls.at(-1)?.[0] as unknown as { inputs: { type: string }[] };
+    expect(options.inputs[0].type).toBe('password');
+  });
+
   it('keeps the text window open while the text is too short', async () => {
     dismissed = { role: 'cancel' };
     await expect(dialogs.prompt(prompt)).resolves.toBeNull();

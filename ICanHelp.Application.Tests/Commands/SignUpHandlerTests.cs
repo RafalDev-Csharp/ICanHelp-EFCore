@@ -29,8 +29,27 @@ public class SignUpHandlerTests
         PhoneNumber = "+48600100200",
         Country = "Polska",
         City = "Kraków",
-        PostalCode = "30-001"
+        PostalCode = "30-001",
+        AcceptTerms = true
     };
+
+    [Fact]
+    public async Task SignUp_WithoutConsent_Throws_AndAddsNothing()
+    {
+        await Should.ThrowAsync<TermsNotAcceptedException>(
+            () => _handler.HandleAsync(ValidCommand() with { AcceptTerms = false }));
+
+        _users.Users.ShouldBeEmpty();
+        _unitOfWork.Executions.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task SignUp_KeepsTheTimeOfConsent()
+    {
+        await _handler.HandleAsync(ValidCommand());
+
+        _users.Users.ShouldHaveSingleItem().TermsAcceptedAt.ShouldBe(_clock.UtcNow);
+    }
 
     [Fact]
     public async Task SignUp_ValidData_AddsUserWithHashedPassword()

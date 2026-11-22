@@ -9,6 +9,26 @@ Rejestracja (`POST api/users/sign-up`) tworzy konto. Hasła **nie zapisujemy** �
 (hash) zrobiony algorytmem PBKDF2 (ten sam, którego używa ASP.NET Core Identity). Przy logowaniu serwer liczy skrót
 z podanego hasła i porównuje skróty. Nawet ktoś z dostępem do bazy nie odczyta haseł.
 
+Bez **zgody na zasady korzystania i politykę prywatności** (pole w formularzu, w API `acceptTerms: true`) konta nie da
+się założyć. Serwer zapisuje datę zgody – to dowód wymagany przez RODO.
+
+## Usunięcie konta
+
+W zakładce Konto jest przycisk **„Usuń konto”** (ostrzeżenie, potem hasło) → `DELETE api/users/me`. Co się dzieje:
+
+| Dane | Co się z nimi dzieje |
+|---|---|
+| imię i nazwisko, nazwa, e-mail, telefon, adres, opis, hasło | **zastąpione** – konto nazywa się teraz „Konto usunięte” |
+| sesje, urządzenia do pushy, alerty, powiadomienia, polubienia | **skasowane** |
+| własne otwarte ogłoszenia, oczekujące oferty | anulowane / wycofane (druga strona dostaje zwykłe powiadomienie) |
+| zakończone zlecenia, oferty, wiadomości, oceny | **zostają** w historii drugiej strony, podpisane „Konto usunięte” |
+| trwające zlecenie (przyjęte / w trakcie) | **blokuje** usunięcie – najpierw rezygnacja albo przerwanie |
+
+> **Dlaczego „anonimizacja”, a nie skasowanie wiersza z bazy?** Na konto wskazują oferty, wiadomości i oceny innych
+> osób. Gdyby zniknęło, druga strona straciłaby historię swoich zleceń, a jej oceny przestałyby się zgadzać. RODO
+> wymaga usunięcia *danych osobowych* – a te znikają. Zostaje pusty „szkielet” konta bez niczego, co wskazuje na
+> konkretnego człowieka.
+
 ## Dwa tokeny: krótki i długi
 
 Logowanie (`POST api/users/sign-in`, e-mail + hasło) zwraca dwa „klucze”:

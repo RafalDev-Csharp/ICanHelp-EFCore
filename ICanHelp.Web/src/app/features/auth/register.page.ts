@@ -5,6 +5,7 @@ import {
   IonBackButton,
   IonButton,
   IonButtons,
+  IonCheckbox,
   IonContent,
   IonHeader,
   IonInput,
@@ -24,7 +25,7 @@ import { SIGN_UP_RULES, createSignUpForm, normalizePhoneNumber, toSignUpCommand 
 
 /**
  * Rejestracja (`/register`, poza zakładkami; `?returnUrl=` – dokąd wrócić): formularz z regułami backendu
- * (`sign-up-form.ts`) → `POST api/users` i od razu logowanie.
+ * (`sign-up-form.ts`) i zgodą na regulamin (link do `/about`) → `POST api/users` i od razu logowanie.
  */
 @Component({
   selector: 'app-register',
@@ -43,6 +44,7 @@ import { SIGN_UP_RULES, createSignUpForm, normalizePhoneNumber, toSignUpCommand 
     IonInput,
     IonInputPasswordToggle,
     IonTextarea,
+    IonCheckbox,
     IonButton,
     IonSpinner,
     IonText,

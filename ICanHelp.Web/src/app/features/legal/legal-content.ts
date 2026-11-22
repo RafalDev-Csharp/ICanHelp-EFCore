@@ -49,6 +49,7 @@ export const LEGAL_SECTIONS: readonly LegalSection[] = [
         'pośredniczy w płatnościach i nie odpowiada za jej wykonanie.',
       'Zabronione są treści niezgodne z prawem, obraźliwe, wprowadzające w błąd, spam oraz podawanie się za inną ' +
         'osobę. Takie treści i konta możemy usunąć lub zablokować.',
+      'Zakładając konto, akceptujesz te zasady i politykę prywatności poniżej – zapisujemy datę tej zgody.',
     ],
   },
   {
@@ -65,6 +66,12 @@ export const LEGAL_SECTIONS: readonly LegalSection[] = [
         'i ustawienia powiadomień. Nie używamy plików cookie reklamowych ani analitycznych.',
       'Masz prawo dostępu do swoich danych, ich poprawienia, usunięcia, ograniczenia przetwarzania, przeniesienia ' +
         'oraz skargi do Prezesa UODO.',
+      'Konto usuniesz sam w zakładce Konto → „Usuń konto” (potwierdzenie hasłem). Od razu usuwamy wtedy Twoje dane ' +
+        'osobowe (imię i nazwisko, nazwę użytkownika, e-mail, telefon, adres, opis), sesje logowania, urządzenia do ' +
+        'powiadomień, alerty, powiadomienia i polubienia; Twoje otwarte ogłoszenia anulujemy, a oczekujące oferty ' +
+        'wycofujemy. Zakończone zlecenia, oferty, wiadomości i oceny, które są też częścią historii innych osób, ' +
+        'zostają – podpisane „Konto usunięte”. Konta nie da się usunąć w trakcie przyjętego zlecenia: najpierw z niego ' +
+        'zrezygnuj albo je przerwij.',
     ],
   },
 ];

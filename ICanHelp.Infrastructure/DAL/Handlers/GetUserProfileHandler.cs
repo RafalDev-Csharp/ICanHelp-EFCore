@@ -20,7 +20,7 @@ internal sealed class GetUserProfileHandler(ICanHelpDbContext db) : IQueryHandle
         var userId = new UserId(query.UserId);
 
         var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, cancellationToken);
-        if (user is null)
+        if (user is null || user.IsDeleted)
         {
             return null;
         }

@@ -19,6 +19,7 @@ describe('RegisterPage', () => {
     city: 'Augustów',
     postalCode: '16-300',
     description: '',
+    acceptTerms: true,
   };
 
   function create(): RegisterPage {
@@ -43,6 +44,7 @@ describe('RegisterPage', () => {
     ['phoneNumber', '+0600100200'],
     ['city', ''],
     ['description', 'a'],
+    ['acceptTerms', false],
   ] as const)('rejects %s = "%s" like the backend does', (field, value) => {
     const page = create();
     page.form.setValue({ ...valid, [field]: value });

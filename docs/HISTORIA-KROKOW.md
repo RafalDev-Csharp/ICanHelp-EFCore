@@ -529,5 +529,24 @@
   (50 stron) z `dokumentacja\zbuduj-pdf.cmd` – `narzedzia/build-pdf.mjs`: własny prosty konwerter Markdown → HTML
   (tylko składnia rozdziałów), SVG wklejane z unikalnymi id, druk Chromium z Playwrighta frontendu (fallback: Chrome).
   Dalej: dokumentacja szczegółowa w `dokumentacja/szczegolowa/`. Bez zmian w kodzie aplikacji.
+- [x] RODO przed testem z ludźmi (22.11.2026, F10 „Prawne”): **zgoda przy rejestracji** – `SignUp.AcceptTerms` (bez niej
+  400 `TermsNotAccepted`), czas zgody w `Users.TermsAcceptedAt`; front: pole „Akceptuję zasady korzystania i politykę
+  prywatności” z linkiem do `/about` (`Validators.requiredTrue`, `sign-up-form.ts`). **Usunięcie konta** –
+  `DELETE api/users/me` `{ password }`: anonimizacja zamiast kasowania wiersza (`User.Delete` – „Konto usunięte”,
+  zastępcze unikalne nazwa i e-mail, bez hasła, `IsLocked`, `DeletedAt`), skasowane dane tylko tej osoby
+  (`IPersonalDataEraser` → `PersonalDataEraser`, `ExecuteDelete` w transakcji komendy: refresh tokeny, urządzenia, alerty,
+  powiadomienia, polubienia), `Announcement.LeaveBeforeAccountDeletion` (trwające zlecenie → 409
+  `ActiveJobBlocksAccountDeletion`, własne otwarte → anulowane, oczekująca oferta → wycofana / kontroferta → odrzucona).
+  Złe hasło → 400 `WrongPassword`. Usunięty: logowanie 401, profil publiczny / `profile` / `reliability` 404, kontakt
+  w zakończonym zleceniu – `AnnouncementContactDto.IsDeleted` (front: „Ta osoba usunęła konto”). Migracja
+  `UserConsentAndDeletion` (2 kolumny). Front: Konto → „Usuń konto” (`AccountDeletionService`: ostrzeżenie → hasło w oknie
+  `DialogService.prompt({ inputType: 'password' })` → API → `clearSession()`), komunikaty w `error-messages.ts`, akapity
+  w `legal-content.ts`. Testy: Core `UserTests`, `AnnouncementAccountDeletionTests`; Application
+  `DeleteAccountHandlerTests`, `SignUpHandlerTests` (zgoda); Api `AccountDeletionTests` (6); Vitest: formularz rejestracji,
+  `DialogService` (hasło), `AccountDeletionService`, kontakt usuniętego konta. `verify.cmd` 22.11.2026: WSZYSTKO OK –
+  dotnet 645/645 (Core 287, Application 233, integracyjne 125), Vitest 466/466, lint + build zielone; klient NSwag
+  zgodny z ręczną zmianą. Ręcznie w przeglądarce: pole zgody (błąd bez zaznaczenia, zawijanie na telefonie).
+  Nie zrobione (decyzje do oceny): zdjęcia i treść anulowanych ogłoszeń zostają; powiadomienia dla usuniętego konta mogą
+  jeszcze powstać, jeśli ktoś napisze w starym wątku (nikt ich nie odbierze).
 - [ ] Krok 16 – „jestem w okolicy” na żądanie
 - [ ] Krok 17 (później) – aplikacja w sklepach + tryb automatyczny

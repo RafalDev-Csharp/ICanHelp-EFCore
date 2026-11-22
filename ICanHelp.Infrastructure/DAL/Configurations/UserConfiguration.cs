@@ -21,6 +21,11 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.IsLocked).IsRequired();
         builder.Property(x => x.Description).IsRequired(false);
 
+        // RODO: zgoda przy rejestracji (dowód) i usunięcie konta (wiersz zostaje, dane osobowe zastąpione).
+        builder.Property(x => x.TermsAcceptedAt).IsRequired(false);
+        builder.Property(x => x.DeletedAt).IsRequired(false);
+        builder.Ignore(x => x.IsDeleted);
+
         // ContactData has no identity: it is stored in the Users table.
         // OwnsOne (not ComplexProperty) because we need a unique index on Email.
         builder.OwnsOne(x => x.ContactData, contact =>

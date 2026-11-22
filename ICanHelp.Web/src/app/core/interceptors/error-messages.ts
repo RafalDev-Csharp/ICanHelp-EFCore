@@ -10,6 +10,10 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   UserNotFound: 'Nie znaleziono użytkownika.',
   EmailAlreadyInUse: 'Konto z tym adresem e-mail już istnieje.',
   UserNameAlreadyInUse: 'Ta nazwa użytkownika jest już zajęta.',
+  TermsNotAccepted: 'Zaakceptuj regulamin i politykę prywatności, żeby założyć konto.',
+  WrongPassword: 'Nieprawidłowe hasło.',
+  ActiveJobBlocksAccountDeletion:
+    'Masz trwające zlecenie – najpierw z niego zrezygnuj albo je przerwij, potem usuń konto.',
   // Błędne dane (400)
   InvalidEmail: 'Niepoprawny adres e-mail.',
   InvalidPassword: 'Hasło musi mieć od 6 do 200 znaków.',

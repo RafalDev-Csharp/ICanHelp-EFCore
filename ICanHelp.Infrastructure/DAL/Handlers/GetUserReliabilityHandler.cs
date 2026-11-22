@@ -16,7 +16,7 @@ internal sealed class GetUserReliabilityHandler(ICanHelpDbContext db)
     {
         var userId = new UserId(query.UserId);
 
-        if (!await db.Users.AnyAsync(u => u.Id == userId, cancellationToken))
+        if (!await db.Users.AnyAsync(u => u.Id == userId && u.DeletedAt == null, cancellationToken))
         {
             return null;
         }

@@ -20,7 +20,8 @@ internal sealed class SignInHandler(IUserRepository users, IPasswordManager pass
 
         var user = await users.GetByEmailAsync(new Email(command.Email), cancellationToken);
 
-        if (user is null || !passwordManager.Validate(command.Password, user.PasswordHash))
+        // Usunięte konto nie ma hasła (tylko znacznik) – traktujemy je jak nieistniejące.
+        if (user is null || user.IsDeleted || !passwordManager.Validate(command.Password, user.PasswordHash))
         {
             throw new InvalidCredentialsException();
         }

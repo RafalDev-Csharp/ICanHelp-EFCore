@@ -151,6 +151,18 @@
   → 401 `InvalidRefreshToken`; zablokowany użytkownik → 403. `POST api/users/sign-out` (`EndSession`, anonimowo, zawsze 204) unieważnia
   podany token. Wspólne wystawianie: `Application/Security/SessionTokenIssuer.IssueAsync` (klasa z DI – handlery logowania
   i odświeżania nie przekazują już same generatora tokenów i wystawcy JWT).
+- RODO (22.11.2026): **zgoda** – `SignUp.AcceptTerms` (false → 400 `TermsNotAccepted`), `User.AcceptTerms(at)` →
+  `TermsAcceptedAt` (dowód; stare konta – null). **Usunięcie konta** – `DELETE api/users/me` `{ password }` (komenda
+  `DeleteAccount`, `DeleteAccountHandler`, jedna transakcja): złe hasło → 400 `WrongPassword` (nie 401 – sesja jest
+  ważna); `IAnnouncementRepository.GetUnfinishedInvolvingAsync` + `Announcement.LeaveBeforeAccountDeletion` (uczestnik
+  Accepted/InProgress → 409 `ActiveJobBlocksAccountDeletion`; własne Open → Cancelled; oczekująca oferta → wycofana,
+  kontroferta właściciela → odrzucona – zwykłe zdarzenia/powiadomienia); `IPersonalDataEraser` (Infrastructure:
+  `ExecuteDelete` w transakcji – RefreshTokens, UserDevices, AnnouncementAlerts, Notifications, LikedAnnouncements,
+  LikedUsers w obie strony); `User.Delete(at)` – wiersz zostaje (FK ofert, wiadomości, ocen), dane zastąpione:
+  `FullName` „Konto usunięte”, `UserName`/e-mail `usuniete-{id}` (unikalne indeksy), brak opisu i hasła, `IsLocked`,
+  `DeletedAt` (migracja `UserConsentAndDeletion`). Po usunięciu: logowanie 401, profil / `reliability` / `profile` – 404,
+  kontakt w zakończonym zleceniu – `AnnouncementContactDto.IsDeleted` z pustymi danymi, stary token – 403 przy tworzeniu.
+  Zostają (historia drugiej strony): ogłoszenia, oferty, wiadomości, oceny, wyjścia ze zleceń, zdjęcia anulowanych ogłoszeń.
 - Prywatność: `GET api/users/{id}` zwraca `UserPublicDto` (bez kontaktu, roli, blokady; query `GetUserPublicById`).
   Pełny `UserDto` tylko w `/me` i w `GET api/users` (`[Authorize(Roles = "Admin")]`). `liked-*` – tylko właściciel lub admin
   (`IsSelfOrAdmin` w kontrolerze, inaczej 403). Oceny, ogłoszenia, kategorie – publiczne.
