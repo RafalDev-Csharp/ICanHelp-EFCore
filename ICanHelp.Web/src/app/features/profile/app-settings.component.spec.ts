@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { InstallPromptService } from '../../core/pwa/install-prompt.service';
@@ -26,6 +27,7 @@ describe('AppSettingsComponent', () => {
     TestBed.configureTestingModule({
       imports: [AppSettingsComponent],
       providers: [
+        provideRouter([]),
         { provide: AuthService, useValue: { isAuthenticated: () => authenticated() } },
         { provide: InstallPromptService, useValue: install },
         { provide: PushService, useValue: push },
@@ -106,6 +108,14 @@ describe('AppSettingsComponent', () => {
     (element.querySelector('[data-testid="help"]') as HTMLElement).click();
 
     expect(help.open).toHaveBeenCalledTimes(1);
+  });
+
+  it('links the legal information and shows the copyright', () => {
+    authenticated.set(false);
+    const element = render();
+
+    expect(element.querySelector('[data-testid="legal"]')?.getAttribute('routerLink')).toBe('/about');
+    expect(element.querySelector('[data-testid="copyright"]')?.textContent).toContain('© 2026');
   });
 
   it('hides push for a signed-out user', () => {

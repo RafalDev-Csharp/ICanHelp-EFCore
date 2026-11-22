@@ -74,6 +74,11 @@ export const routes: Routes = [
         path: 'profile',
         loadComponent: () => import('../features/profile/profile.page').then((m) => m.ProfilePage),
       },
+      {
+        // Informacje prawne (prawa autorskie, zasady, prywatność, licencje) – publiczne, wejście z Konto → Aplikacja.
+        path: 'about',
+        loadComponent: () => import('../features/legal/legal.page').then((m) => m.LegalPage),
+      },
       // Stare adresy z profilu (F4–F6): moje ogłoszenia są teraz w „Zleceniach → Zlecam”, polubione – w zakładce.
       { path: 'profile/announcements', redirectTo: '/conversations', pathMatch: 'full' },
       { path: 'profile/liked', redirectTo: '/liked', pathMatch: 'full' },

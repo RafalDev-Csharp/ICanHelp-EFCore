@@ -3,6 +3,14 @@
 #
 #   .\scripts\deploy-azure.ps1 -Create      # raz: zakłada zasoby, ustawia konfigurację i wdraża aplikację
 #   .\scripts\deploy-azure.ps1              # kolejne wdrożenia: build frontu + publish API + wysłanie paczki
+#   .\scripts\deploy-azure.ps1 -Sku B1      # płatnie z kredytu: plan B1 + Always On, baza S1 (~13 + ~30 USD/mies.), bez usypiania
+#   .\scripts\deploy-azure.ps1 -Sku F1      # powrót na darmowe: F1 + NOWA darmowa baza (dane przepadają, wracają dane demo)
+#                                           # (-Sku nie buduje i nie wdraża aplikacji)
+#
+# Polityka subskrypcji (azure-free-only.policy.json) dopuszcza tylko plan F1 i B1 oraz bazę darmową albo Standard S0/S1.
+# Uwaga: przy B1 + Always On darmowa baza nie zasypia (outbox odpytuje ją co 2 s) i szybko zużywa darmowy limit – na B1
+# baza powinna być płatna (S0/S1). Płatnej bazy nie da się zamienić na darmową: powrót = nowa darmowa baza + dane. Subskrypcja Free Trial ma limit
+# wydatków: po wyczerpaniu kredytu Azure wyłącza zasoby, nie obciąża karty. Na F1 wróć przed końcem kredytu.
 #
 # Wymaga: Azure CLI (winget install Microsoft.AzureCLI) i zalogowania: az login. Sekrety (hasło bazy, klucz JWT) skrypt
 # generuje sam i zapisuje poza repo: %USERPROFILE%\.icanhelp\azure-<Name>.json – przy kolejnym -Create użyje tych samych.
@@ -13,7 +21,9 @@ param(
     [string]$AppLocation = 'swedencentral',    # plan F1 + aplikacja (nowa subskrypcja ma limit F1 = 0 w polandcentral,
                                                # germanywestcentral, northeurope; westeurope zablokowany)
     [string]$FirebaseJson = '',                # plik klucza konta serwisowego Firebase (push); pusty = push tylko w logu
-    [switch]$DemoData                          # dane demo (Marek, Tomek…) w pustej bazie – do pokazu
+    [switch]$DemoData,                         # dane demo (Marek, Tomek…) w pustej bazie – do pokazu
+    [ValidateSet('', 'F1', 'B1')]
+    [string]$Sku = ''                          # tylko zmiana planu (bez wdrożenia): F1 = darmowy, B1 = płatny z kredytu
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -35,6 +45,40 @@ function NewSecret([int]$bytes) {
 $azExe = (Get-Command az -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 if (-not $azExe) { throw 'Brak Azure CLI: winget install Microsoft.AzureCLI, potem nowe okno i az login.' }
 if (-not (AzExists account show)) { throw 'Nie jesteś zalogowany do Azure: az login' }
+
+function NewFreeDatabase {
+    Az sql db create -g $group -s $sqlServer -n $db --edition GeneralPurpose --family Gen5 --capacity 2 --compute-model Serverless `
+        --use-free-limit --free-limit-exhaustion-behavior AutoPause --backup-storage-redundancy Local --only-show-errors -o none
+}
+
+if ($Sku -eq 'B1') {
+    # B1 + Always On: aplikacja nie usypia, więc darmowa baza też by nie zasnęła (outbox co 2 s) – baza płatna S1.
+    Write-Host "→ Plan $plan → B1 + Always On"
+    Az appservice plan update -g $group -n $plan --sku B1 --only-show-errors -o none
+    Az webapp config set -g $group -n $Name --always-on true --only-show-errors -o none
+    Write-Host '→ Baza → Standard S1 (bez usypiania; dane zostają)'
+    Az sql db update -g $group -s $sqlServer -n $db --edition Standard --service-objective S1 --max-size 250GB `
+        --use-free-limit false --only-show-errors -o none
+    Write-Host "Gotowe: B1 + S1 (https://$Name.azurewebsites.net)"
+    return
+}
+if ($Sku -eq 'F1') {
+    # Powrót na darmowe. Płatnej bazy nie da się zamienić na darmową – kasujemy ją i zakładamy nową darmową o tej samej
+    # nazwie (connection string bez zmian). Dane przepadają: przy starcie migracje, kategorie i dane demo (Seed__DemoData).
+    Write-Host "→ Plan $plan → F1 (bez Always On)"
+    Az webapp config set -g $group -n $Name --always-on false --only-show-errors -o none
+    Az appservice plan update -g $group -n $plan --sku F1 --only-show-errors -o none
+    $dbFree = & { $ErrorActionPreference = 'Continue'; & $azExe sql db show -g $group -s $sqlServer -n $db --query useFreeLimit -o tsv --only-show-errors 2>$null }
+    if ($dbFree -ne 'true') {
+        Write-Host '→ Baza płatna → usuwam i zakładam nową darmową (dane demo wrócą przy starcie aplikacji)'
+        Az webapp stop -g $group -n $Name --only-show-errors -o none
+        if (AzExists sql db show -g $group -s $sqlServer -n $db) { Az sql db delete -g $group -s $sqlServer -n $db --yes --only-show-errors -o none }
+        NewFreeDatabase
+        Az webapp start -g $group -n $Name --only-show-errors -o none
+    }
+    Write-Host "Gotowe: F1 + darmowa baza (https://$Name.azurewebsites.net; pierwsze otwarcie do kilku minut)"
+    return
+}
 
 if ($Create) {
     # Sekrety: raz wygenerowane, potem czytane z pliku (ponowne -Create nie zmienia hasła ani klucza).
@@ -77,10 +121,7 @@ if ($Create) {
     }
     # 0.0.0.0 = dostęp z usług Azure (App Service); z internetu baza zamknięta
     Az sql server firewall-rule create -g $group -s $sqlServer -n AllowAzureServices --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0 --only-show-errors -o none
-    if (-not (AzExists sql db show -g $group -s $sqlServer -n $db)) {
-        Az sql db create -g $group -s $sqlServer -n $db --edition GeneralPurpose --family Gen5 --capacity 2 --compute-model Serverless `
-            --use-free-limit --free-limit-exhaustion-behavior AutoPause --backup-storage-redundancy Local --only-show-errors -o none
-    }
+    if (-not (AzExists sql db show -g $group -s $sqlServer -n $db)) { NewFreeDatabase }
 
     Write-Host '→ Plan F1 (darmowy) i aplikacja (.NET 10 runtime)'
     Az appservice plan create -g $group -n $plan --sku F1 --is-linux -l $AppLocation --only-show-errors -o none

@@ -1,0 +1,45 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/profile" text=""></ion-back-button>
+      <app-brand></app-brand>
+    </ion-buttons>
+    <ion-title>Informacje prawne</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="page-column">
+  @for (section of sections; track section.id) {
+  <section [attr.data-testid]="'legal-' + section.id">
+    <h2>{{ section.title }}</h2>
+    @for (paragraph of section.paragraphs; track $index) {
+    <p>{{ paragraph }}</p>
+    }
+  </section>
+  } @if (legal.contactEmail) {
+  <section data-testid="legal-contact">
+    <h2>Kontakt</h2>
+    <p>
+      Sprawy prawne, zgłoszenia naruszeń i wnioski dotyczące danych:
+      <a [href]="'mailto:' + legal.contactEmail">{{ legal.contactEmail }}</a>
+    </p>
+  </section>
+  }
+
+  <ion-list inset="true" data-testid="licenses">
+    <ion-list-header>
+      <ion-label>Licencje i źródła danych</ion-label>
+    </ion-list-header>
+    @for (entry of licenses; track entry.name) {
+    <ion-item [href]="entry.url" target="_blank" rel="noopener" [detail]="false">
+      <ion-label class="ion-text-wrap">{{ entry.name }}</ion-label>
+      <ion-note slot="end">{{ entry.license }}</ion-note>
+    </ion-item>
+    }
+  </ion-list>
+
+  <p class="copyright" data-testid="copyright">
+    {{ copyright }} · {{ legal.owner }}. Wszelkie prawa zastrzeżone.<br />
+    <small>Ostatnia aktualizacja: {{ legal.updatedAt }}</small>
+  </p>
+</ion-content>

@@ -67,4 +67,14 @@
       }
     </ion-item>
   }
+
+  <ion-item routerLink="/about" [detail]="true" lines="none" data-testid="legal">
+    <ion-icon name="document-text-outline" slot="start" aria-hidden="true"></ion-icon>
+    <ion-label class="ion-text-wrap">
+      <h3>Informacje prawne</h3>
+      <p>Prawa autorskie, zasady, prywatność, licencje</p>
+    </ion-label>
+  </ion-item>
 </ion-list>
+
+<p class="copyright" data-testid="copyright">{{ copyright }}. Wszelkie prawa zastrzeżone.</p>

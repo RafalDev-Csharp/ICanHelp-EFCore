@@ -37,7 +37,9 @@ export interface HelpVideo {
   note?: string;
 }
 
-export const HELP_VIDEOS: readonly HelpVideo[] = [];
+export const HELP_VIDEOS: readonly HelpVideo[] = [
+  { title: 'Instrukcja – jak korzystać z aplikacji', url: 'https://www.youtube.com/watch?v=ZwuA-cNdNNg' },
+];
 
 /** Krok „jak to działa” – ikona Ionicons (zarejestrowana w oknie pomocy), tytuł, opis. */
 export interface HelpStep {

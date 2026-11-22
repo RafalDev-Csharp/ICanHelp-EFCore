@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonIcon,
@@ -14,6 +15,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   contrastOutline,
+  documentTextOutline,
   downloadOutline,
   helpCircleOutline,
   notificationsOutline,
@@ -26,6 +28,7 @@ import { PushService } from '../../core/pwa/push.service';
 import type { ThemeMode } from '../../core/theme/theme.service';
 import { ThemeService, parseThemeMode } from '../../core/theme/theme.service';
 import { HelpService } from '../help/help.service';
+import { copyrightLine } from '../legal/legal-content';
 
 /**
  * Sekcja „Aplikacja” w profilu (F7): „Jak to działa?” (pomoc – na telefonie poza „Szukaj” nie ma innego przycisku), motyw (systemowy / jasny / ciemny – zawsze, także bez logowania), instalacja PWA
@@ -52,6 +55,12 @@ import { HelpService } from '../help/help.service';
       max-width: 360px;
       margin-top: 8px;
     }
+    .copyright {
+      margin: 0 16px 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--ion-color-medium);
+    }
     .theme-switch ion-segment-button {
       min-width: 0;
       min-height: 36px;
@@ -73,6 +82,7 @@ import { HelpService } from '../help/help.service';
     IonSpinner,
     IonSegment,
     IonSegmentButton,
+    RouterLink,
   ],
 })
 export class AppSettingsComponent {
@@ -81,6 +91,7 @@ export class AppSettingsComponent {
   protected readonly push = inject(PushService);
   protected readonly theme = inject(ThemeService);
   protected readonly help = inject(HelpService);
+  protected readonly copyright = copyrightLine();
 
   protected readonly themeOptions: readonly { mode: ThemeMode; label: string }[] = [
     { mode: 'system', label: 'Systemowy' },
@@ -107,7 +118,14 @@ export class AppSettingsComponent {
   });
 
   constructor() {
-    addIcons({ contrastOutline, downloadOutline, helpCircleOutline, notificationsOutline, shareOutline });
+    addIcons({
+      contrastOutline,
+      documentTextOutline,
+      downloadOutline,
+      helpCircleOutline,
+      notificationsOutline,
+      shareOutline,
+    });
   }
 
   setTheme(value: unknown): void {

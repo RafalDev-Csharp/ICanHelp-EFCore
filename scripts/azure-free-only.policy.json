@@ -17,13 +17,14 @@
       {
         "allOf": [
           { "field": "type", "equals": "Microsoft.Web/serverFarms" },
-          { "field": "Microsoft.Web/serverFarms/sku.name", "notEquals": "F1" }
+          { "field": "Microsoft.Web/serverFarms/sku.name", "notIn": ["F1", "B1"] }
         ]
       },
       {
         "allOf": [
           { "field": "type", "equals": "Microsoft.Sql/servers/databases" },
           { "field": "name", "notEquals": "master" },
+          { "field": "Microsoft.Sql/servers/databases/sku.name", "notIn": ["S0", "S1"] },
           { "field": "Microsoft.Sql/servers/databases/useFreeLimit", "notEquals": true }
         ]
       },
@@ -31,6 +32,7 @@
         "allOf": [
           { "field": "type", "equals": "Microsoft.Sql/servers/databases" },
           { "field": "name", "notEquals": "master" },
+          { "field": "Microsoft.Sql/servers/databases/sku.name", "notIn": ["S0", "S1"] },
           { "field": "Microsoft.Sql/servers/databases/freeLimitExhaustionBehavior", "notEquals": "AutoPause" }
         ]
       }

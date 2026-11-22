@@ -125,7 +125,9 @@ cd ICanHelp.Web && npm ci && npm start        # http://localhost:4200 (proxy /ap
   PWA + push sprawdzone lokalnie przez HTTPS w Chrome (`verify.cmd`: dotnet 479/479, Vitest 250/250). Android OK (tunel cloudflared). 20.11.2026: hosting Azure za darmo – https://icanhelp-u.azurewebsites.net
   (`scripts/deploy-azure.ps1`: F1 Linux w swedencentral, runtime .NET 10 + `DOTNET_ROLL_FORWARD=Major`, darmowa baza SQL
   w polandcentral z AutoPause – `DbInitializer` czeka do 3 min, aż wybudzi się po pauzie, dane demo, polityka `azure-free-only.policy.json` blokuje płatne zasoby; sekrety
-  `%USERPROFILE%\.icanhelp\azure-icanhelp-u.json`). Dalej: test na telefonach, iPhone.
+  `%USERPROFILE%\.icanhelp\azure-icanhelp-u.json`). 21.11.2026: plan B1 + Always On i baza Standard S1 (bez usypiania) z kredytu
+  Free Trial (200 USD do 20.12.2026, limit wydatków włączony). Przed 20.12.2026: `deploy-azure.ps1 -Sku F1` (F1 + nowa darmowa
+  baza, dane demo od nowa – płatnej bazy nie da się zamienić na darmową; outbox co 2 s nie da darmowej bazie zasnąć przy Always On). Dalej: test na telefonach, iPhone.
 - [ ] F11 – poprawki po teście autora (`docs/PLAN-FRONTEND.md`) – przed testem z ludźmi. **A (błędy, czytelność) zrobione
   12.11.2026** (kolumna 720 px, logo, zakładki → korzeń, odświeżanie listy, karta i akcje w wątku, Brave; `verify.cmd`: dotnet 479/479, Vitest 259/259).
   **B nawigacja zrobiona 12.11.2026** (zakładki Szukaj · Ulubione · Dodaj · Zlecenia · Konto, dzwonek, „Zapytaj”, fraza
@@ -152,7 +154,8 @@ cd ICanHelp.Web && npm ci && npm start        # http://localhost:4200 (proxy /ap
   = cała Polska, „Blisko mnie” do 200 km, alerty „cała Polska” (`Country`) i bez kategorii, bez nazwy, podpowiedzi adresu
   (Photon) (`verify.cmd`: dotnet 615/615, Vitest 442/442). 20.11.2026: pasek zakładek zawsze widoczny (bez logowania
   „Zaloguj się” w zakładce), pomoc „Jak to działa?” (`features/help`: złoty przycisk, konta testowe Anna / Marek, filmy YT
-  w `help-content.ts`) (Vitest 453/453, e2e 4/4).
+  w `help-content.ts`) (Vitest 453/453, e2e 4/4). 22.11.2026: „Informacje prawne” `/about` (prawa autorskie, zasady,
+  RODO, licencje – `features/legal/legal-content.ts`), „© 2026 ICanHelp” w Konto → Aplikacja; wdrożone na Azure (Vitest 457/457).
 - [ ] Krok 16 – „jestem w okolicy” na żądanie → F9 (ekran) → Krok 17 (Capacitor, sklepy; opcjonalnie lokalizacja w tle)
 
 ## Jak pracować z AI (oszczędnie)
