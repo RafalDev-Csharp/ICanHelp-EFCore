@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 590" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="900" height="590" fill="#ffffff"/>
+
+  <g text-anchor="middle">
+    <rect x="40" y="12" width="180" height="48" rx="8" fill="#fff4e8" stroke="#e8892c"/>
+    <text x="130" y="34" font-weight="700">Przeglądarka</text>
+    <text x="130" y="51" font-size="11" fill="#555">AuthService + authInterceptor</text>
+    <rect x="360" y="12" width="180" height="48" rx="8" fill="#fff0e0" stroke="#a75a12"/>
+    <text x="450" y="34" font-weight="700">API</text>
+    <text x="450" y="51" font-size="11" fill="#555">ICanHelp.Api + Infrastructure</text>
+    <rect x="680" y="12" width="180" height="48" rx="8" fill="#eaf7ee" stroke="#2f9e57"/>
+    <text x="770" y="34" font-weight="700">Baza</text>
+    <text x="770" y="51" font-size="11" fill="#555">Users, RefreshTokens</text>
+  </g>
+  <g stroke="#bbb" stroke-dasharray="4 4">
+    <line x1="130" y1="60" x2="130" y2="575"/>
+    <line x1="450" y1="60" x2="450" y2="575"/>
+    <line x1="770" y1="60" x2="770" y2="575"/>
+  </g>
+
+  <!-- etapy -->
+  <rect x="8" y="70" width="884" height="150" rx="8" fill="#fdf9f4" stroke="#f0dcc4"/>
+  <text x="16" y="88" font-weight="700" fill="#a75a12">1. Logowanie</text>
+  <rect x="8" y="228" width="884" height="92" rx="8" fill="#f5f8ff" stroke="#d6e2fa"/>
+  <text x="16" y="246" font-weight="700" fill="#24479a">2. Zwykłe żądania</text>
+  <rect x="8" y="328" width="884" height="130" rx="8" fill="#f5fcf7" stroke="#cfe9d8"/>
+  <text x="16" y="346" font-weight="700" fill="#1f6e3d">3. Odświeżenie (co ~godzinę)</text>
+  <rect x="8" y="466" width="884" height="112" rx="8" fill="#fdf3f5" stroke="#f1cdd4"/>
+  <text x="16" y="484" font-weight="700" fill="#9a1f33">4. Ktoś użył starego tokenu</text>
+
+  <g stroke="#333" stroke-width="1.6">
+    <line x1="130" y1="110" x2="446" y2="110" marker-end="url(#a)"/>
+    <line x1="450" y1="140" x2="766" y2="140" marker-end="url(#a)"/>
+    <line x1="450" y1="170" x2="766" y2="170" marker-end="url(#a)"/>
+    <line x1="130" y1="268" x2="446" y2="268" marker-end="url(#a)"/>
+    <line x1="130" y1="372" x2="446" y2="372" marker-end="url(#a)"/>
+    <line x1="450" y1="400" x2="766" y2="400" marker-end="url(#a)"/>
+    <line x1="130" y1="508" x2="446" y2="508" marker-end="url(#a)"/>
+    <line x1="450" y1="536" x2="766" y2="536" marker-end="url(#a)"/>
+  </g>
+  <g stroke="#333" stroke-width="1.4" stroke-dasharray="6 4">
+    <line x1="450" y1="202" x2="134" y2="202" marker-end="url(#a)"/>
+    <line x1="450" y1="304" x2="134" y2="304" marker-end="url(#a)"/>
+    <line x1="450" y1="440" x2="134" y2="440" marker-end="url(#a)"/>
+    <line x1="450" y1="564" x2="134" y2="564" marker-end="url(#a)"/>
+  </g>
+
+  <g text-anchor="middle" font-size="12">
+    <text x="290" y="104">POST /api/users/sign-in  (e-mail + hasło)</text>
+    <text x="608" y="134">sprawdź skrót hasła (PBKDF2)</text>
+    <text x="608" y="164">zapisz SKRÓT nowego refresh tokenu</text>
+    <text x="290" y="196">accessToken (JWT, 1 h) + refreshToken (30 dni)</text>
+
+    <text x="290" y="262">GET/POST /api/…   Authorization: Bearer &lt;JWT&gt;</text>
+    <text x="608" y="276" font-size="11.5" fill="#24479a">API sprawdza tylko podpis i datę tokenu –</text>
+    <text x="608" y="292" font-size="11.5" fill="#24479a">bez pytania bazy o sesję</text>
+    <text x="290" y="298">200 / 201 / 204 … (albo 401 → odśwież i ponów raz)</text>
+
+    <text x="290" y="366">token wygasa → POST /api/users/refresh  { refreshToken }</text>
+    <text x="608" y="394">ROTACJA: stary token unieważniony,</text>
+    <text x="608" y="414" font-size="11.5">nowy zapisany (znów tylko skrót)</text>
+    <text x="290" y="434">NOWA para: accessToken + refreshToken</text>
+
+    <text x="290" y="502">POST /api/users/refresh  { stary, już wymieniony token }</text>
+    <text x="608" y="530">po &gt; 1 min = wyciek → unieważnij WSZYSTKIE sesje</text>
+    <text x="290" y="558">401 – trzeba zalogować się ponownie</text>
+  </g>
+</svg>

@@ -376,3 +376,6 @@ marketing/spot/out/
 
 # Paczka wdrożenia na Azure (scripts/deploy-azure.ps1)
 .deploy/
+
+# Podgląd HTML dokumentacji (dokumentacja\zbuduj-pdf.cmd --html); sam PDF jest w repo
+dokumentacja/narzedzia/podglad-*.html

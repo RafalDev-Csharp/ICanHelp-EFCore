@@ -58,7 +58,8 @@ uczestnika. Publiczny profil (statystyki Pomagam / Zlecam, przerwane z obiema we
 
 ## Gdzie co leży
 `docs/`: `ARCHITEKTURA.md` (szczegóły obszarów), `PLAN-NEGOCJACJE.md` (Kroki 9–12), `PLAN-POWIADOMIENIA.md` (Kroki 13–17),
-`PLAN-FRONTEND.md` (F1–F10 + wspólna kolejność), `HISTORIA-KROKOW.md` (pełny stan prac).
+`PLAN-FRONTEND.md` (F1–F10 + wspólna kolejność), `HISTORIA-KROKOW.md` (pełny stan prac). `dokumentacja/` – dokumentacja
+dla ludzi: `ogolna/` (14 rozdziałów + diagramy SVG + PDF), później `szczegolowa/`; po zmianie rozdziału – `zbuduj-pdf.cmd`.
 ```
 Core            Entities, ValueObjects, Enums, Events, Exceptions, Repositories (interfejsy + IUnitOfWork)
 Application     Abstractions, DTO, Queries, Commands (+ Handlers), Exceptions, Events, Notifications (handlery zdarzeń,
@@ -101,6 +102,7 @@ start-all.cmd                                 # to samo + tunel cloudflared (adr
 .\scripts\deploy-azure.ps1                    # wdrożenie na Azure (raz -Create zakłada zasoby); wymaga az login
 marketing\spot\render-spot.cmd                # spot reklamowy (icanhelp-spot.html) → marketing\spot\out\icanhelp-spot.mp4 (ffmpeg)
 node marketing/spot/montage.mjs E:/reklama     # reklama z klipów AI + out/app → out/reklama-16x9.mp4, -pion.mp4 (muzyka.mp3 w folderze = własna)
+dokumentacja\zbuduj-pdf.cmd                   # dokumentacja/ogolna/*.md + diagramy → ICanHelp-dokumentacja-ogolna.pdf (Playwright z ICanHelp.Web)
 dotnet build
 dotnet test                                   # integracyjne wymagają działającego Dockera
 dotnet test --filter "Category!=Integration"  # tylko jednostkowe
@@ -156,6 +158,7 @@ cd ICanHelp.Web && npm ci && npm start        # http://localhost:4200 (proxy /ap
   „Zaloguj się” w zakładce), pomoc „Jak to działa?” (`features/help`: złoty przycisk, konta testowe Anna / Marek, filmy YT
   w `help-content.ts`) (Vitest 453/453, e2e 4/4). 22.11.2026: „Informacje prawne” `/about` (prawa autorskie, zasady,
   RODO, licencje – `features/legal/legal-content.ts`), „© 2026 ICanHelp” w Konto → Aplikacja; wdrożone na Azure (Vitest 457/457).
+- [x] Dokumentacja ogólna (22.11.2026): `dokumentacja/ogolna/` – 14 rozdziałów, 8 diagramów, PDF 50 stron. Dalej: szczegółowa.
 - [ ] Krok 16 – „jestem w okolicy” na żądanie → F9 (ekran) → Krok 17 (Capacitor, sklepy; opcjonalnie lokalizacja w tle)
 
 ## Jak pracować z AI (oszczędnie)

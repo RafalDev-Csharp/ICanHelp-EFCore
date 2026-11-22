@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="900" height="440" fill="#ffffff"/>
+
+  <!-- legenda folderów -->
+  <g font-size="11.5">
+    <rect x="20" y="12" width="14" height="14" rx="3" fill="#fff4e8" stroke="#e8892c"/>
+    <text x="40" y="24">features/ – ekrany i serwisy obszaru</text>
+    <rect x="270" y="12" width="14" height="14" rx="3" fill="#eef4ff" stroke="#3b6fd8"/>
+    <text x="290" y="24">core/ – jedna instancja na aplikację</text>
+    <rect x="510" y="12" width="14" height="14" rx="3" fill="#f3f3f3" stroke="#888"/>
+    <text x="530" y="24">poza przeglądarką</text>
+  </g>
+
+  <g text-anchor="middle">
+    <!-- rząd 1 -->
+    <rect x="20" y="50" width="190" height="90" rx="10" fill="#fff4e8" stroke="#e8892c" stroke-width="1.6"/>
+    <text x="115" y="76" font-weight="700">Komponent ekranu</text>
+    <text x="115" y="96">np. szczegóły ogłoszenia</text>
+    <text x="115" y="114">kliknięcie „Złóż ofertę”</text>
+    <text x="115" y="131" font-size="10.5" fill="#555">sygnały → ekran sam się odświeża</text>
+
+    <rect x="240" y="50" width="190" height="90" rx="10" fill="#fff4e8" stroke="#e8892c" stroke-width="1.6"/>
+    <text x="335" y="76" font-weight="700">Serwis obszaru</text>
+    <text x="335" y="96">OffersService.make()</text>
+    <text x="335" y="114">okno z formularzem,</text>
+    <text x="335" y="131">„na pewno?”</text>
+
+    <rect x="460" y="50" width="190" height="90" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="1.6"/>
+    <text x="555" y="76" font-weight="700">ApiCommands</text>
+    <text x="555" y="96">wywołaj, po sukcesie</text>
+    <text x="555" y="114">komunikat „Oferta wysłana.”</text>
+    <text x="555" y="131" font-size="10.5" fill="#555">(odczyt: RemoteItem / RemoteList)</text>
+
+    <rect x="680" y="50" width="200" height="90" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="1.6"/>
+    <text x="780" y="76" font-weight="700">Klient API (NSwag)</text>
+    <text x="780" y="96">AnnouncementsClient</text>
+    <text x="780" y="114">.postOffer(id, command)</text>
+    <text x="780" y="131" font-size="10.5" fill="#555">wygenerowany z Swaggera</text>
+
+    <!-- rząd 2 -->
+    <rect x="680" y="190" width="200" height="90" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="1.6"/>
+    <text x="780" y="216" font-weight="700">authInterceptor</text>
+    <text x="780" y="236">dokleja Bearer token,</text>
+    <text x="780" y="254">odświeża, gdy wygasa;</text>
+    <text x="780" y="271">po 401 – raz ponawia</text>
+
+    <rect x="460" y="190" width="190" height="90" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="1.6"/>
+    <text x="555" y="216" font-weight="700">errorInterceptor</text>
+    <text x="555" y="236">błąd (ProblemDetails)</text>
+    <text x="555" y="254">→ errorCode → komunikat</text>
+    <text x="555" y="271">po polsku</text>
+
+    <rect x="240" y="190" width="190" height="90" rx="10" fill="#f3f3f3" stroke="#888" stroke-width="1.6"/>
+    <text x="335" y="216" font-weight="700">HTTP → API</text>
+    <text x="335" y="236">POST /api/announcements/</text>
+    <text x="335" y="254">{id}/offers</text>
+    <text x="335" y="271" font-size="10.5" fill="#555">(rozdział 5)</text>
+
+    <!-- rząd 3: powiadomienia -->
+    <rect x="20" y="330" width="250" height="90" rx="10" fill="#f3f3f3" stroke="#888" stroke-width="1.6"/>
+    <text x="145" y="356" font-weight="700">Serwer: SignalR / push</text>
+    <text x="145" y="376">„druga strona odpowiedziała”</text>
+    <text x="145" y="394">(rozdział 7)</text>
+
+    <rect x="300" y="330" width="250" height="90" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="1.6"/>
+    <text x="425" y="356" font-weight="700">NotificationsService</text>
+    <text x="425" y="376">licznik na dzwonku, toast „Pokaż”,</text>
+    <text x="425" y="394">activity$ – „coś się zmieniło”</text>
+
+    <rect x="580" y="330" width="300" height="90" rx="10" fill="#fff4e8" stroke="#e8892c" stroke-width="1.6"/>
+    <text x="730" y="356" font-weight="700">reloadOnActivity</text>
+    <text x="730" y="376">otwarty ekran tego ogłoszenia / wątku</text>
+    <text x="730" y="394">sam wczytuje dane od nowa</text>
+  </g>
+
+  <g stroke="#333" stroke-width="1.8" fill="none">
+    <line x1="210" y1="95" x2="236" y2="95" marker-end="url(#a)"/>
+    <line x1="430" y1="95" x2="456" y2="95" marker-end="url(#a)"/>
+    <line x1="650" y1="95" x2="676" y2="95" marker-end="url(#a)"/>
+    <line x1="780" y1="140" x2="780" y2="186" marker-end="url(#a)"/>
+    <line x1="680" y1="235" x2="654" y2="235" marker-end="url(#a)"/>
+    <line x1="460" y1="235" x2="434" y2="235" marker-end="url(#a)"/>
+    <line x1="270" y1="375" x2="296" y2="375" marker-end="url(#a)"/>
+    <line x1="550" y1="375" x2="576" y2="375" marker-end="url(#a)"/>
+  </g>
+  <path d="M240,250 C160,250 115,220 115,144" fill="none" stroke="#3b6fd8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="22" y="186" font-size="11.5" fill="#24479a">odpowiedź</text>
+  <text x="22" y="202" font-size="11.5" fill="#24479a">201 → ekran</text>
+  <text x="22" y="218" font-size="11.5" fill="#24479a">przeładowuje</text>
+</svg>

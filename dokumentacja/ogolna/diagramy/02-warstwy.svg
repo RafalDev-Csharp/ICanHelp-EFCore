@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 545" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="900" height="545" fill="#ffffff"/>
+
+  <!-- zewnętrzny pierścień: Infrastructure (lewa) i Api (prawa) -->
+  <path d="M300,10 A250,250 0 0,0 300,510 L300,420 A160,160 0 0,1 300,100 Z" fill="#eaf7ee" stroke="#2f9e57" stroke-width="2"/>
+  <path d="M300,10 A250,250 0 0,1 300,510 L300,420 A160,160 0 0,0 300,100 Z" fill="#fff4e8" stroke="#e8892c" stroke-width="2"/>
+  <!-- Application -->
+  <circle cx="300" cy="260" r="160" fill="#eef4ff" stroke="#3b6fd8" stroke-width="2"/>
+  <!-- Core -->
+  <circle cx="300" cy="260" r="85" fill="#fdecef" stroke="#c8324a" stroke-width="2.5"/>
+
+  <text x="219" y="70" text-anchor="middle" font-weight="700" font-size="15" fill="#1f6e3d">Infrastructure</text>
+  <text x="208" y="90" text-anchor="middle" font-size="11.5">baza (EF), JWT, push,</text>
+  <text x="182" y="107" text-anchor="middle" font-size="11.5">outbox, pliki, zapytania</text>
+
+  <text x="381" y="70" text-anchor="middle" font-weight="700" font-size="15" fill="#a75a12">Api</text>
+  <text x="392" y="90" text-anchor="middle" font-size="11.5">kontrolery HTTP,</text>
+  <text x="418" y="107" text-anchor="middle" font-size="11.5">SignalR, błędy</text>
+
+  <text x="300" y="135" text-anchor="middle" font-weight="700" font-size="15" fill="#24479a">Application</text>
+  <text x="300" y="153" text-anchor="middle" font-size="11.5">komendy i handlery,</text>
+  <text x="300" y="168" text-anchor="middle" font-size="11.5">powiadomienia, DTO</text>
+
+  <text x="300" y="250" text-anchor="middle" font-weight="700" font-size="17" fill="#9a1f33">Core</text>
+  <text x="300" y="272" text-anchor="middle" font-size="12">encje, reguły,</text>
+  <text x="300" y="289" text-anchor="middle" font-size="12">zdarzenia</text>
+
+  <!-- strzałki zależności (do środka) -->
+  <line x1="150" y1="440" x2="200" y2="390" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="215" y1="375" x2="243" y2="347" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="450" y1="440" x2="400" y2="390" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="385" y1="375" x2="357" y2="347" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="300" y="532" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">strzałki: zależności wskazują zawsze do środka</text>
+
+  <!-- legenda -->
+  <rect x="580" y="30" width="300" height="470" rx="12" fill="#fafafa" stroke="#ccc"/>
+  <text x="600" y="58" font-weight="700" font-size="15">Kto od kogo zależy</text>
+
+  <rect x="600" y="76" width="16" height="16" rx="3" fill="#fdecef" stroke="#c8324a"/>
+  <text x="624" y="89" font-weight="700">Core</text>
+  <text x="600" y="110">od niczego – czysty C#</text>
+  <text x="600" y="127" fill="#555">nie wie o bazie, HTTP ani sieci</text>
+
+  <rect x="600" y="148" width="16" height="16" rx="3" fill="#eef4ff" stroke="#3b6fd8"/>
+  <text x="624" y="161" font-weight="700">Application</text>
+  <text x="600" y="182">od Core</text>
+  <text x="600" y="199" fill="#555">używa interfejsów: repozytoria,</text>
+  <text x="600" y="216" fill="#555">zegar, transakcja, push</text>
+
+  <rect x="600" y="237" width="16" height="16" rx="3" fill="#eaf7ee" stroke="#2f9e57"/>
+  <text x="624" y="250" font-weight="700">Infrastructure</text>
+  <text x="600" y="271">od Application i Core</text>
+  <text x="600" y="288" fill="#555">realizuje ich interfejsy</text>
+  <text x="600" y="305" fill="#555">(SQL Server, Firebase, dysk)</text>
+
+  <rect x="600" y="326" width="16" height="16" rx="3" fill="#fff4e8" stroke="#e8892c"/>
+  <text x="624" y="339" font-weight="700">Api</text>
+  <text x="600" y="360">od wszystkich</text>
+  <text x="600" y="377" fill="#555">przyjmuje HTTP, a w Program.cs</text>
+  <text x="600" y="394" fill="#555">składa całość (rejestracja DI)</text>
+
+  <line x1="600" y1="418" x2="860" y2="418" stroke="#ddd"/>
+  <text x="600" y="442" font-size="12">Środek nie zna zewnętrza: Core nigdy</text>
+  <text x="600" y="459" font-size="12">nie odwołuje się do Infrastructure.</text>
+  <text x="600" y="476" font-size="12">Zewnętrze można wymienić, reguły zostają.</text>
+</svg>

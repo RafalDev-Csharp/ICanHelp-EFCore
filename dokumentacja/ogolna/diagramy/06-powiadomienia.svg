@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="900" height="480" fill="#ffffff"/>
+
+  <!-- etykiety etapów -->
+  <text x="20" y="28" font-weight="700" font-size="13.5" fill="#9a1f33">① W trakcie requestu – ta sama transakcja co zmiana</text>
+  <text x="20" y="188" font-weight="700" font-size="13.5" fill="#24479a">② W tle – do ~2 sekund później</text>
+  <text x="20" y="348" font-weight="700" font-size="13.5" fill="#1f6e3d">③ Dostarczenie do odbiorcy</text>
+
+  <g text-anchor="middle">
+    <!-- rząd 1 -->
+    <rect x="20" y="42" width="220" height="86" rx="10" fill="#fdecef" stroke="#c8324a" stroke-width="1.6"/>
+    <text x="130" y="66" font-weight="700">Domena (Core)</text>
+    <text x="130" y="86">AddOffer(…) zapisuje</text>
+    <text x="130" y="104">zdarzenie OfferMade</text>
+    <text x="130" y="120" font-size="10.5" fill="#555">„co się stało” – bez wysyłania</text>
+
+    <rect x="290" y="42" width="240" height="86" rx="10" fill="#eaf7ee" stroke="#2f9e57" stroke-width="1.6"/>
+    <text x="410" y="66" font-weight="700">SqlUnitOfWork</text>
+    <text x="410" y="86">zdarzenia → wiersze outboksa</text>
+    <text x="410" y="104">+ SaveChanges + COMMIT</text>
+    <text x="410" y="120" font-size="10.5" fill="#555">oferta i zdarzenie: oba albo nic</text>
+
+    <path d="M590,52 a90,12 0 0,0 180,0 v66 a90,12 0 0,1 -180,0 z" fill="#eaf7ee" stroke="#2f9e57" stroke-width="1.6"/>
+    <ellipse cx="680" cy="52" rx="90" ry="12" fill="#f5fcf7" stroke="#2f9e57" stroke-width="1.6"/>
+    <text x="680" y="92" font-weight="700">OutboxMessages</text>
+    <text x="680" y="110" font-size="11">„skrzynka nadawcza”</text>
+
+    <!-- rząd 2 -->
+    <rect x="590" y="202" width="180" height="96" rx="10" fill="#eaf7ee" stroke="#2f9e57" stroke-width="1.6"/>
+    <text x="680" y="226" font-weight="700">OutboxProcessor</text>
+    <text x="680" y="246">co 2 s, od najstarszych</text>
+    <text x="680" y="264">woła handlery zdarzeń</text>
+    <text x="680" y="284" font-size="10.5" fill="#c8324a">błąd → ponowi (do 5 razy)</text>
+
+    <rect x="290" y="202" width="240" height="96" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="1.6"/>
+    <text x="410" y="226" font-weight="700">Handler zdarzenia (Application)</text>
+    <text x="410" y="246">kto dostaje? – zawsze druga strona</text>
+    <text x="410" y="264" font-size="11">TransactionNotificationHandler,</text>
+    <text x="410" y="280" font-size="11">NewAnnouncementAlertHandler</text>
+
+    <rect x="20" y="202" width="220" height="96" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="1.6"/>
+    <text x="130" y="226" font-weight="700">NotificationPublisher</text>
+    <text x="130" y="246">zapis w tabeli Notifications</text>
+    <text x="130" y="264">(bez duplikatów)</text>
+    <text x="130" y="282">→ wysyłka wszystkimi kanałami</text>
+
+    <!-- rząd 3 -->
+    <rect x="20" y="362" width="220" height="96" rx="10" fill="#f6f6f6" stroke="#888" stroke-width="1.6"/>
+    <text x="130" y="386" font-weight="700">Lista pod dzwonkiem</text>
+    <text x="130" y="406">GET api/me/notifications</text>
+    <text x="130" y="424">zawsze – źródło prawdy</text>
+    <text x="130" y="442" font-size="10.5" fill="#555">przeczytane / nieprzeczytane</text>
+
+    <rect x="290" y="362" width="240" height="96" rx="10" fill="#fff4e8" stroke="#e8892c" stroke-width="1.6"/>
+    <text x="410" y="386" font-weight="700">SignalR – na żywo</text>
+    <text x="410" y="406">aplikacja otwarta:</text>
+    <text x="410" y="424">licznik, toast „Pokaż”,</text>
+    <text x="410" y="442">ekran sam się odświeża</text>
+
+    <rect x="590" y="362" width="180" height="96" rx="10" fill="#fff4e8" stroke="#e8892c" stroke-width="1.6"/>
+    <text x="680" y="386" font-weight="700">Push (Firebase)</text>
+    <text x="680" y="406">aplikacja zamknięta:</text>
+    <text x="680" y="424">powiadomienie systemowe</text>
+    <text x="680" y="442" font-size="10.5" fill="#555">tylko po zgodzie użytkownika</text>
+  </g>
+
+  <!-- strzałki -->
+  <g stroke="#333" stroke-width="1.8" fill="none">
+    <line x1="240" y1="85" x2="286" y2="85" marker-end="url(#a)"/>
+    <line x1="530" y1="85" x2="586" y2="85" marker-end="url(#a)"/>
+    <line x1="680" y1="132" x2="680" y2="198" marker-end="url(#a)"/>
+    <line x1="590" y1="250" x2="534" y2="250" marker-end="url(#a)"/>
+    <line x1="290" y1="250" x2="244" y2="250" marker-end="url(#a)"/>
+    <line x1="225" y1="298" x2="225" y2="358" marker-end="url(#a)"/>
+    <path d="M240,290 L270,290 L270,330 L760,330 L760,358" marker-end="url(#a)"/>
+    <line x1="515" y1="330" x2="515" y2="358" marker-end="url(#a)"/>
+  </g>
+
+  <!-- boczna notatka -->
+  <rect x="785" y="42" width="110" height="416" rx="10" fill="#fafafa" stroke="#ddd"/>
+  <g font-size="10.5" fill="#333" transform="translate(-6,0)">
+    <text x="800" y="66" font-weight="700">Dlaczego?</text>
+    <text x="800" y="90">• nic nie ginie</text>
+    <text x="800" y="106">  (zapis razem</text>
+    <text x="800" y="122">  ze zmianą)</text>
+    <text x="800" y="146">• brak fałszywych</text>
+    <text x="800" y="162">  powiadomień</text>
+    <text x="800" y="186">• szybka odpowiedź</text>
+    <text x="800" y="202">  dla klikającego</text>
+    <text x="800" y="226">• ponowienia</text>
+    <text x="800" y="242">  przy błędach</text>
+    <text x="800" y="266">• bez duplikatów</text>
+    <text x="800" y="282">  (SourceEventId)</text>
+  </g>
+</svg>

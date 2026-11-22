@@ -522,5 +522,12 @@
   `HELP_FAQ`), `app-demo-accounts` – „Zaloguj jako Anna / Marek” jednym kliknięciem (też na ekranie logowania).
   e2e: pasek zostaje na `/conversations`, `/conversations/all` → logowanie, okno pomocy z kontami. Vitest 453/453,
   e2e 4/4, lint + build zielone; ręcznie w przeglądarce (telefon i komputer): zaproszenie, okno, logowanie jako Anna.
+- [x] Dokumentacja ogólna (22.11.2026): nowy folder `dokumentacja/` – `ogolna/` = 14 rozdziałów po polsku dla kogoś, kto
+  chce zrozumieć podstawy (pomysł, wielki obraz, warstwy, domena, droga requestu zapis / odczyt na przykładzie „Złóż
+  ofertę”, outbox i powiadomienia, logowanie / prywatność / błędy, frontend, baza, testy, uruchamianie i Azure,
+  słowniczek), ramki „Dlaczego tak?”, 8 diagramów SVG w `ogolna/diagramy/`. PDF `ogolna/ICanHelp-dokumentacja-ogolna.pdf`
+  (50 stron) z `dokumentacja\zbuduj-pdf.cmd` – `narzedzia/build-pdf.mjs`: własny prosty konwerter Markdown → HTML
+  (tylko składnia rozdziałów), SVG wklejane z unikalnymi id, druk Chromium z Playwrighta frontendu (fallback: Chrome).
+  Dalej: dokumentacja szczegółowa w `dokumentacja/szczegolowa/`. Bez zmian w kodzie aplikacji.
 - [ ] Krok 16 – „jestem w okolicy” na żądanie
 - [ ] Krok 17 (później) – aplikacja w sklepach + tryb automatyczny

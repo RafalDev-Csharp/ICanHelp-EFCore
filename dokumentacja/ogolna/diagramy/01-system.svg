@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="900" height="560" fill="#ffffff"/>
+
+  <!-- Użytkownik -->
+  <rect x="20" y="40" width="230" height="200" rx="14" fill="#fff4e8" stroke="#e8892c" stroke-width="2"/>
+  <text x="135" y="66" text-anchor="middle" font-weight="700" font-size="15">Użytkownik</text>
+  <text x="135" y="86" text-anchor="middle" fill="#555">telefon albo komputer</text>
+  <rect x="40" y="102" width="190" height="122" rx="10" fill="#ffffff" stroke="#e8892c"/>
+  <text x="135" y="124" text-anchor="middle" font-weight="700">Frontend (PWA)</text>
+  <text x="135" y="142" text-anchor="middle" fill="#555">ICanHelp.Web</text>
+  <text x="135" y="162" text-anchor="middle">Angular + Ionic</text>
+  <text x="135" y="180" text-anchor="middle">ekrany, mapa, czat</text>
+  <text x="135" y="198" text-anchor="middle">service worker (push)</text>
+
+  <!-- Serwer -->
+  <rect x="330" y="40" width="300" height="320" rx="14" fill="#eef4ff" stroke="#3b6fd8" stroke-width="2"/>
+  <text x="480" y="66" text-anchor="middle" font-weight="700" font-size="15">Serwer – backend (.NET 9)</text>
+  <text x="480" y="86" text-anchor="middle" fill="#555">lokalnie albo Azure App Service</text>
+  <rect x="350" y="100" width="260" height="104" rx="10" fill="#ffffff" stroke="#3b6fd8"/>
+  <text x="480" y="122" text-anchor="middle" font-weight="700">ICanHelp.Api</text>
+  <text x="480" y="142" text-anchor="middle">/api/…  – REST + JSON</text>
+  <text x="480" y="160" text-anchor="middle">/hubs/notifications – SignalR</text>
+  <text x="480" y="178" text-anchor="middle">/  – pliki frontendu (wwwroot)</text>
+  <text x="480" y="196" text-anchor="middle" fill="#555">Application · Core · Infrastructure</text>
+  <rect x="350" y="216" width="260" height="84" rx="10" fill="#ffffff" stroke="#3b6fd8" stroke-dasharray="5 4"/>
+  <text x="480" y="238" text-anchor="middle" font-weight="700">Praca w tle</text>
+  <text x="480" y="258" text-anchor="middle">outbox co 2 s → powiadomienia</text>
+  <text x="480" y="276" text-anchor="middle">przy starcie: migracje, dane</text>
+  <rect x="350" y="310" width="260" height="38" rx="10" fill="#ffffff" stroke="#3b6fd8"/>
+  <text x="480" y="334" text-anchor="middle">Zdjęcia – pliki na dysku serwera</text>
+
+  <!-- Baza -->
+  <path d="M700,150 a80,18 0 0,0 160,0 v130 a80,18 0 0,1 -160,0 z" fill="#eaf7ee" stroke="#2f9e57" stroke-width="2"/>
+  <ellipse cx="780" cy="150" rx="80" ry="18" fill="#f5fcf7" stroke="#2f9e57" stroke-width="2"/>
+  <text x="780" y="200" text-anchor="middle" font-weight="700" font-size="15">SQL Server</text>
+  <text x="780" y="220" text-anchor="middle" fill="#555">Docker / Azure SQL</text>
+  <text x="780" y="242" text-anchor="middle">dane + geography</text>
+  <text x="780" y="260" text-anchor="middle">(odległości)</text>
+
+  <!-- Połączenia frontend - API -->
+  <line x1="250" y1="130" x2="346" y2="130" stroke="#555" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="298" y="122" text-anchor="middle" font-size="12">HTTPS</text>
+  <text x="298" y="146" text-anchor="middle" font-size="11" fill="#555">żądania</text>
+  <line x1="250" y1="190" x2="346" y2="168" stroke="#3b6fd8" stroke-width="2" marker-start="url(#a)" stroke-dasharray="6 4"/>
+  <text x="298" y="200" text-anchor="middle" font-size="11" fill="#3b6fd8">SignalR</text>
+  <text x="298" y="214" text-anchor="middle" font-size="11" fill="#3b6fd8">na żywo</text>
+
+  <!-- API - baza -->
+  <line x1="630" y1="200" x2="696" y2="200" stroke="#555" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="664" y="192" text-anchor="middle" font-size="12">SQL</text>
+
+  <!-- Usługi zewnętrzne -->
+  <rect x="20" y="400" width="860" height="140" rx="14" fill="#f6f6f6" stroke="#999" stroke-width="1.5"/>
+  <text x="860" y="424" text-anchor="end" font-weight="700" font-size="15">Usługi zewnętrzne</text>
+  <rect x="40" y="440" width="190" height="80" rx="10" fill="#fff" stroke="#999"/>
+  <text x="135" y="465" text-anchor="middle" font-weight="700">OpenStreetMap</text>
+  <text x="135" y="485" text-anchor="middle">kafelki mapy</text>
+  <text x="135" y="503" text-anchor="middle" fill="#555">(Leaflet)</text>
+  <rect x="250" y="440" width="190" height="80" rx="10" fill="#fff" stroke="#999"/>
+  <text x="345" y="465" text-anchor="middle" font-weight="700">Photon · Nominatim</text>
+  <text x="345" y="485" text-anchor="middle">adres ↔ współrzędne</text>
+  <rect x="460" y="440" width="190" height="80" rx="10" fill="#fff" stroke="#999"/>
+  <text x="555" y="465" text-anchor="middle" font-weight="700">OpenRouteService</text>
+  <text x="555" y="485" text-anchor="middle">trasy alertów</text>
+  <rect x="670" y="440" width="190" height="80" rx="10" fill="#fff" stroke="#999"/>
+  <text x="765" y="465" text-anchor="middle" font-weight="700">Firebase (FCM)</text>
+  <text x="765" y="485" text-anchor="middle">push na telefon</text>
+
+  <!-- frontend -> usługi -->
+  <line x1="135" y1="240" x2="135" y2="436" stroke="#e8892c" stroke-width="1.8" marker-end="url(#a)"/>
+  <line x1="160" y1="240" x2="330" y2="436" stroke="#e8892c" stroke-width="1.8" marker-end="url(#a)"/>
+  <line x1="190" y1="240" x2="530" y2="436" stroke="#e8892c" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="30" y="320" font-size="11" fill="#b8661c">frontend</text>
+  <text x="30" y="334" font-size="11" fill="#b8661c">woła sam</text>
+  <!-- API -> FCM -> telefon -->
+  <line x1="560" y1="360" x2="740" y2="436" stroke="#3b6fd8" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="680" y="384" font-size="11" fill="#3b6fd8">API wysyła push</text>
+  <path d="M860,480 L888,480 L888,22 L185,22 L185,37" fill="none" stroke="#2f9e57" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="540" y="15" text-anchor="middle" font-size="11" fill="#2f9e57">FCM dostarcza push do urządzenia użytkownika</text>
+</svg>

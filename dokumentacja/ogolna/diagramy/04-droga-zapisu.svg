@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="900" height="650" fill="#ffffff"/>
+
+  <!-- nagłówki uczestników -->
+  <g text-anchor="middle">
+    <rect x="15" y="12" width="130" height="56" rx="8" fill="#fff4e8" stroke="#e8892c"/>
+    <text x="80" y="34" font-weight="700">Ekran +</text>
+    <text x="80" y="50" font-weight="700">OffersService</text>
+    <text x="80" y="63" font-size="10.5" fill="#555">frontend</text>
+
+    <rect x="152" y="12" width="116" height="56" rx="8" fill="#fff4e8" stroke="#e8892c"/>
+    <text x="210" y="34" font-weight="700">Interceptory</text>
+    <text x="210" y="50">token, błędy</text>
+    <text x="210" y="63" font-size="10.5" fill="#555">frontend</text>
+
+    <rect x="280" y="12" width="140" height="56" rx="8" fill="#fff0e0" stroke="#a75a12"/>
+    <text x="350" y="34" font-weight="700">Middleware +</text>
+    <text x="350" y="50" font-weight="700">kontroler</text>
+    <text x="350" y="63" font-size="10.5" fill="#555">Api</text>
+
+    <rect x="430" y="12" width="120" height="56" rx="8" fill="#eef4ff" stroke="#3b6fd8"/>
+    <text x="490" y="34" font-weight="700">MakeOffer-</text>
+    <text x="490" y="50" font-weight="700">Handler</text>
+    <text x="490" y="63" font-size="10.5" fill="#555">Application</text>
+
+    <rect x="560" y="12" width="120" height="56" rx="8" fill="#fdecef" stroke="#c8324a"/>
+    <text x="620" y="34" font-weight="700">Announcement</text>
+    <text x="620" y="50">(agregat)</text>
+    <text x="620" y="63" font-size="10.5" fill="#555">Core</text>
+
+    <rect x="690" y="12" width="110" height="56" rx="8" fill="#eaf7ee" stroke="#2f9e57"/>
+    <text x="745" y="34" font-weight="700">UnitOfWork</text>
+    <text x="745" y="50">+ EF Core</text>
+    <text x="745" y="63" font-size="10.5" fill="#555">Infrastructure</text>
+
+    <rect x="810" y="12" width="80" height="56" rx="8" fill="#eaf7ee" stroke="#2f9e57"/>
+    <text x="850" y="40" font-weight="700">SQL</text>
+    <text x="850" y="56" font-weight="700">Server</text>
+  </g>
+
+  <!-- linie życia -->
+  <g stroke="#bbb" stroke-dasharray="4 4">
+    <line x1="80" y1="68" x2="80" y2="600"/>
+    <line x1="210" y1="68" x2="210" y2="600"/>
+    <line x1="350" y1="68" x2="350" y2="600"/>
+    <line x1="490" y1="68" x2="490" y2="600"/>
+    <line x1="620" y1="68" x2="620" y2="600"/>
+    <line x1="745" y1="68" x2="745" y2="600"/>
+    <line x1="850" y1="68" x2="850" y2="600"/>
+  </g>
+
+  <g stroke="#333" stroke-width="1.6">
+    <!-- 1 -->
+    <line x1="80" y1="100" x2="206" y2="100" marker-end="url(#a)"/>
+    <!-- 2 -->
+    <line x1="210" y1="135" x2="346" y2="135" marker-end="url(#a)"/>
+    <!-- 4 -->
+    <line x1="350" y1="205" x2="486" y2="205" marker-end="url(#a)"/>
+    <!-- 6 -->
+    <line x1="490" y1="270" x2="741" y2="270" marker-end="url(#a)"/>
+    <!-- 7 -->
+    <line x1="490" y1="305" x2="846" y2="305" marker-end="url(#a)"/>
+    <!-- 8 -->
+    <line x1="490" y1="340" x2="616" y2="340" marker-end="url(#a)"/>
+    <!-- 12 -->
+    <line x1="745" y1="480" x2="846" y2="480" marker-end="url(#a)"/>
+  </g>
+  <g stroke="#333" stroke-width="1.4" stroke-dasharray="6 4">
+    <!-- 10 -->
+    <line x1="620" y1="405" x2="494" y2="405" marker-end="url(#a)"/>
+    <!-- 13 -->
+    <line x1="490" y1="515" x2="354" y2="515" marker-end="url(#a)"/>
+    <!-- 14 -->
+    <line x1="350" y1="550" x2="84" y2="550" marker-end="url(#a)"/>
+  </g>
+
+  <!-- notatki na liniach życia -->
+  <g font-size="11.5">
+    <rect x="290" y="152" width="120" height="34" rx="5" fill="#fff8f0" stroke="#a75a12"/>
+    <text x="350" y="166" text-anchor="middle">token ważny?</text>
+    <text x="350" y="180" text-anchor="middle">[Authorize] → routing</text>
+
+    <rect x="418" y="220" width="144" height="34" rx="5" fill="#f5f8ff" stroke="#3b6fd8"/>
+    <text x="490" y="234" text-anchor="middle">ToTerms()</text>
+    <text x="490" y="248" text-anchor="middle">dane → obiekty domeny</text>
+
+    <rect x="560" y="352" width="120" height="34" rx="5" fill="#fff5f7" stroke="#c8324a"/>
+    <text x="620" y="366" text-anchor="middle">reguły + zdarzenie</text>
+    <text x="620" y="380" text-anchor="middle">OfferMade</text>
+
+    <rect x="672" y="420" width="146" height="34" rx="5" fill="#f5fcf7" stroke="#2f9e57"/>
+    <text x="745" y="434" text-anchor="middle">zdarzenia →</text>
+    <text x="745" y="448" text-anchor="middle">wiersze OutboxMessages</text>
+
+    <rect x="20" y="565" width="120" height="30" rx="5" fill="#fff8f0" stroke="#e8892c"/>
+    <text x="80" y="584" text-anchor="middle">„Oferta wysłana.”</text>
+  </g>
+
+  <!-- opisy strzałek -->
+  <g font-size="11.5">
+    <text x="143" y="94" text-anchor="middle">client.postOffer(…)</text>
+    <text x="278" y="129" text-anchor="middle">POST /api/…/offers + Bearer</text>
+    <text x="418" y="199" text-anchor="middle">MakeOffer + id z tokenu</text>
+    <text x="615" y="264" text-anchor="middle">ExecuteAsync → BEGIN TRANSACTION</text>
+    <text x="668" y="299" text-anchor="middle">SELECT użytkownik, ogłoszenie + oferty</text>
+    <text x="553" y="334" text-anchor="middle">AddOffer(…)</text>
+    <text x="557" y="399" text-anchor="middle">oferta dodana</text>
+    <text x="557" y="420" text-anchor="middle" font-size="10.5" fill="#c8324a">(albo wyjątek → 409)</text>
+    <text x="797" y="474" text-anchor="middle">INSERT … ; COMMIT</text>
+    <text x="422" y="509" text-anchor="middle">gotowe</text>
+    <text x="215" y="544" text-anchor="middle">201 Created  { "id": "…" }</text>
+  </g>
+
+  <text x="450" y="630" text-anchor="middle" font-size="12.5" fill="#24479a">Potem, w tle (rozdział 7): outbox zamienia OfferMade na powiadomienie dla właściciela ogłoszenia.</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="900" height="400" fill="#ffffff"/>
+
+  <!-- baza (pod strzałkami, żeby groty były widoczne) -->
+  <path d="M740,120 a70,16 0 0,0 140,0 v150 a70,16 0 0,1 -140,0 z" fill="#eaf7ee" stroke="#2f9e57" stroke-width="2"/>
+  <ellipse cx="810" cy="120" rx="70" ry="16" fill="#f5fcf7" stroke="#2f9e57" stroke-width="2"/>
+  <text x="810" y="195" text-anchor="middle" font-weight="700" font-size="14">SQL Server</text>
+  <text x="810" y="214" text-anchor="middle" fill="#555">te same tabele</text>
+
+  <!-- ZAPIS -->
+  <rect x="8" y="10" width="712" height="170" rx="12" fill="#fbfbfb" stroke="#ddd"/>
+  <text x="22" y="34" font-weight="700" font-size="14">Zapis – komenda</text>
+  <text x="150" y="34" fill="#555">np. MakeOffer, AcceptOffer · zwraca 201 / 204</text>
+
+  <g text-anchor="middle">
+    <rect x="20" y="60" width="115" height="80" rx="10" fill="#fff0e0" stroke="#a75a12"/>
+    <text x="77" y="88" font-weight="700">Kontroler</text>
+    <text x="77" y="106">id z tokenu</text>
+    <text x="77" y="128" font-size="10.5" fill="#555">Api</text>
+
+    <rect x="155" y="60" width="115" height="80" rx="10" fill="#eef4ff" stroke="#3b6fd8"/>
+    <text x="212" y="88" font-weight="700">Handler</text>
+    <text x="212" y="106" font-weight="700">komendy</text>
+    <text x="212" y="128" font-size="10.5" fill="#555">Application</text>
+
+    <rect x="290" y="60" width="125" height="80" rx="10" fill="#eaf7ee" stroke="#2f9e57"/>
+    <text x="352" y="88" font-weight="700">Repozytorium</text>
+    <text x="352" y="106">cały agregat</text>
+    <text x="352" y="128" font-size="10.5" fill="#555">Infrastructure</text>
+
+    <rect x="435" y="60" width="115" height="80" rx="10" fill="#fdecef" stroke="#c8324a"/>
+    <text x="492" y="88" font-weight="700">Encja</text>
+    <text x="492" y="106">REGUŁY</text>
+    <text x="492" y="128" font-size="10.5" fill="#555">Core</text>
+
+    <rect x="570" y="60" width="135" height="80" rx="10" fill="#eaf7ee" stroke="#2f9e57"/>
+    <text x="637" y="84" font-weight="700">UnitOfWork</text>
+    <text x="637" y="101">transakcja +</text>
+    <text x="637" y="116">outbox</text>
+    <text x="637" y="132" font-size="10.5" fill="#555">Infrastructure</text>
+  </g>
+  <g stroke="#333" stroke-width="1.8">
+    <line x1="135" y1="100" x2="151" y2="100" marker-end="url(#a)"/>
+    <line x1="270" y1="100" x2="286" y2="100" marker-end="url(#a)"/>
+    <line x1="415" y1="100" x2="431" y2="100" marker-end="url(#a)"/>
+    <line x1="550" y1="100" x2="566" y2="100" marker-end="url(#a)"/>
+    <line x1="705" y1="100" x2="756" y2="140" marker-end="url(#a)"/>
+  </g>
+  <text x="364" y="166" text-anchor="middle" font-size="11.5" fill="#555">wczytaj → zmień przez metodę domeny → zapisz w jednej transakcji</text>
+
+  <!-- ODCZYT -->
+  <rect x="8" y="200" width="712" height="190" rx="12" fill="#fbfbfb" stroke="#ddd"/>
+  <text x="22" y="224" font-weight="700" font-size="14">Odczyt – zapytanie</text>
+  <text x="160" y="224" fill="#555">np. GetAnnouncementById, GetAnnouncements · zwraca 200 + dane albo 404</text>
+
+  <g text-anchor="middle">
+    <rect x="20" y="250" width="115" height="80" rx="10" fill="#fff0e0" stroke="#a75a12"/>
+    <text x="77" y="278" font-weight="700">Kontroler</text>
+    <text x="77" y="296">OkOrNotFound</text>
+    <text x="77" y="318" font-size="10.5" fill="#555">Api</text>
+
+    <rect x="155" y="250" width="130" height="80" rx="10" fill="#eaf7ee" stroke="#2f9e57"/>
+    <text x="220" y="278" font-weight="700">Handler</text>
+    <text x="220" y="296" font-weight="700">zapytania</text>
+    <text x="220" y="318" font-size="10.5" fill="#555">Infrastructure</text>
+
+    <rect x="305" y="250" width="260" height="80" rx="10" fill="#eaf7ee" stroke="#2f9e57"/>
+    <text x="435" y="276" font-weight="700">Zapytanie EF prosto do bazy</text>
+    <text x="435" y="295">AsNoTracking, tylko potrzebne dane,</text>
+    <text x="435" y="311">filtry, odległość, strona wyników</text>
+  </g>
+  <g stroke="#333" stroke-width="1.8">
+    <line x1="135" y1="280" x2="151" y2="280" marker-end="url(#a)"/>
+    <line x1="285" y1="280" x2="301" y2="280" marker-end="url(#a)"/>
+    <line x1="565" y1="280" x2="756" y2="250" marker-end="url(#a)"/>
+  </g>
+  <path d="M565,315 C620,360 120,375 80,334" fill="none" stroke="#3b6fd8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="370" y="372" text-anchor="middle" font-size="11.5" fill="#24479a">wynik jako DTO (z regułami prywatności) → JSON</text>
+  <text x="640" y="300" text-anchor="middle" font-size="11" fill="#555">bez transakcji,</text>
+  <text x="640" y="314" text-anchor="middle" font-size="11" fill="#555">bez reguł zmian</text>
+</svg>
