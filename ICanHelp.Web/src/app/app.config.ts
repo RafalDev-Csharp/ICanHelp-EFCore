@@ -16,6 +16,7 @@ import { provideApi } from './core/api/api.providers';
 import { provideAppLocale } from './core/config/locale';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { AppUpdateService } from './core/pwa/app-update.service';
 import { InstallPromptService } from './core/pwa/install-prompt.service';
 import { ThemeService } from './core/theme/theme.service';
 
@@ -33,6 +34,8 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
+    // Nowa wersja po wdrożeniu → „Odśwież” (inaczej service worker pokazuje starą aż do zamknięcia kart).
+    provideAppInitializer(() => inject(AppUpdateService).start()),
     // `beforeinstallprompt` przychodzi zaraz po wczytaniu – słuchamy od startu.
     provideAppInitializer(() => void inject(InstallPromptService)),
     // Motyw (Konto → Aplikacja): śledzi zmianę motywu systemu od startu, nie dopiero po wejściu w ustawienia.

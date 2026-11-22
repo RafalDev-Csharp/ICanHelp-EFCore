@@ -9,21 +9,8 @@
 
 <ion-content class="ion-padding">
   <div class="help">
-    <p class="help-lead">
-      <strong>ICanHelp</strong> łączy sąsiadów: ktoś potrzebuje drobnej pomocy (cieknący kran, malowanie, porada), a
-      ktoś inny – najlepiej mieszkający albo przejeżdżający w pobliżu – składa ofertę z ceną.
-    </p>
-
-    <section class="help-section">
-      <h2>Wypróbuj bez zakładania konta</h2>
-      <p class="help-muted">
-        Zaloguj się jednym z kont testowych – najlepiej w dwóch przeglądarkach naraz, żeby zobaczyć obie strony.
-      </p>
-      <app-demo-accounts (signedIn)="close()"></app-demo-accounts>
-    </section>
-
     @if (videos.length > 0) {
-      <section class="help-section">
+      <section class="help-section help-videos" data-testid="help-videos">
         <h2>Filmy</h2>
         <div class="videos">
           @for (video of videos; track video.url) {
@@ -40,6 +27,19 @@
         </div>
       </section>
     }
+
+    <p class="help-lead">
+      <strong>ICanHelp</strong> łączy sąsiadów: ktoś potrzebuje drobnej pomocy (cieknący kran, malowanie, porada), a
+      ktoś inny – najlepiej mieszkający albo przejeżdżający w pobliżu – składa ofertę z ceną.
+    </p>
+
+    <section class="help-section">
+      <h2>Wypróbuj bez zakładania konta</h2>
+      <p class="help-muted">
+        Zaloguj się jednym z kont testowych – najlepiej w dwóch przeglądarkach naraz, żeby zobaczyć obie strony.
+      </p>
+      <app-demo-accounts (signedIn)="close()"></app-demo-accounts>
+    </section>
 
     <section class="help-section">
       <h2>Krok po kroku</h2>

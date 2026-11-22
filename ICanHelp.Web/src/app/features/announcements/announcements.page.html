@@ -93,10 +93,10 @@
         [value]="current.radiusKm"
         (ionChange)="setRadius($event.detail.value)"
       >
+        <ion-select-option [value]="noRadiusLimit">Bez limitu</ion-select-option>
         @for (radius of radiusOptions; track radius) {
         <ion-select-option [value]="radius">do {{ radius }} km</ion-select-option>
         }
-        <ion-select-option [value]="noRadiusLimit">Bez limitu</ion-select-option>
       </ion-select>
       } @if (subcategories().length > 0) {
       <ion-select

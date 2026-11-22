@@ -17,6 +17,12 @@
 .help-section {
   margin-top: 24px;
 
+  // Filmy na samej górze okna – bez odstępu nad nimi, z odstępem pod spodem.
+  &.help-videos {
+    margin-top: 0;
+    margin-bottom: 16px;
+  }
+
   h2 {
     font-size: 1.15rem;
     font-weight: 600;
