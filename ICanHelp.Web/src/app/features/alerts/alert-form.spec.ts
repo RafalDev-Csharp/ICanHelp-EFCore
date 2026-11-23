@@ -42,6 +42,7 @@ const routeAlert: AlertDto = {
   radiusKm: 2,
   schedule: { days: 'Workdays', from: '15:00:00', to: '18:00:00' },
   isEnabled: true,
+  activeUntil: undefined,
   createdAt: '2026-11-10T10:00:00',
   updatedAt: undefined,
 };

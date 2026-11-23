@@ -548,5 +548,27 @@
   zgodny z ręczną zmianą. Ręcznie w przeglądarce: pole zgody (błąd bez zaznaczenia, zawijanie na telefonie).
   Nie zrobione (decyzje do oceny): zdjęcia i treść anulowanych ogłoszeń zostają; powiadomienia dla usuniętego konta mogą
   jeszcze powstać, jeśli ktoś napisze w starym wątku (nikt ich nie odbierze).
-- [ ] Krok 16 – „jestem w okolicy” na żądanie
+- [x] Krok 16 (backend, 23.11.2026) – „jestem w okolicy” na żądanie (plan: `docs/PLAN-POWIADOMIENIA.md`, opis: sekcja
+  „Alerty” w `docs/ARCHITEKTURA.md`). Bez nowego mechanizmu dopasowania – rozszerzony `AnnouncementAlert`:
+  Core: `AlertKind.Presence` (tworzy tylko `StartPresence`; `RestartPresence` nadpisuje pozycję, promień, kategorie i czas;
+  `MovePresence` – zapis najwyżej raz na minutę i po przesunięciu > 200 m, wynik `false` bez zapisu), `ExpiresAt`,
+  `ActiveUntil` + `ActivateFor` („aktywuj teraz”, każdy zapisany alert oprócz Presence, włącza wyłączony), czas 0,5–8 h,
+  `IsActiveAt(atUtc, timeZone)` (Presence – do wygaśnięcia; inne – `ActiveUntil` albo harmonogram), stary `IsActiveAt(local)`
+  → `IsScheduledAt`, `IsExpiredAt`, `Location.DistanceMetersTo` (haversine). Presence nie wchodzi do limitu 10
+  (`CountByUserAsync`), nie da się go zmienić przez `Update` / `SetSchedule` (409) ani zobaczyć przez `api/me/alerts` (404).
+  Application: `StartPresence` (wymaga `locationConsent: true`, inaczej 400 `InvalidAlert`), `MovePresence`, `StopPresence`,
+  `ActivateAlertNow` (+ handlery), `PresenceNotFoundException` (404), `GetMyPresence` / `GetPresenceNearby` / `GetHelpersNearby`,
+  `PresenceDto`, `HelpersNearbyDto`, `AlertDto.ActiveUntil`; `NewAnnouncementAlertHandler` sprawdza aktywność w czasie zdarzenia;
+  tekst „Nowe ogłoszenie blisko Ciebie” (bez nazwy alertu). Infrastructure: `FindCandidatesAsync(…, atUtc)` pomija wygasłe już
+  w SQL, `GetPresenceAsync`, handlery zapytań (`PresenceQueryHandlers.cs`: lista z 24 h od najbliższych, licznik = różni
+  użytkownicy z aktywnym Presence / Route, bez właściciela), `PresenceCleanupService` (co 15 min `ExecuteDelete` wygasłych –
+  bez historii pozycji), migracja `Presence` (2 kolumny + unikalny filtrowany indeks `UX_AnnouncementAlerts_UserId_Presence`).
+  Api: `PresenceController` – `GET|POST|PUT|DELETE api/me/presence`, `GET api/me/presence/nearby`; `POST api/me/alerts/{id}/activate-now`;
+  `GET api/announcements/{id}/helpers-nearby` (tylko właściciel, tylko liczba). Front (bez ekranu – to F9): `PresenceNotFound`
+  w `error-messages.ts`, akapit o „Jestem w okolicy” w polityce prywatności, `Presence` w mapach rodzajów alertów.
+  Testy: Core `AnnouncementAlertPresenceTests` (22), Application `PresenceHandlersTests` (7) + 2 w `NewAnnouncementAlertHandlerTests`,
+  Api `PresenceTests` (7; `TestApi.BackdatePresenceAsync` cofa czas w bazie – zegar API zostaje prawdziwy).
+  `verify.cmd` 23.11.2026: dotnet 683/683 (Core 309, Application 242, integracyjne 132), Vitest 466/466, lint + build zielone.
+  Nie zrobione (decyzje do oceny): „domyślnie kategorie jak ostatnio” – zrobi front (wygasły wiersz jest usuwany);
+  brak „zakończ aktywację teraz” dla trasy (`ActiveUntil` po prostu mija).
 - [ ] Krok 17 (później) – aplikacja w sklepach + tryb automatyczny

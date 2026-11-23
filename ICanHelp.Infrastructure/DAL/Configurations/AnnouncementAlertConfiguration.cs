@@ -42,6 +42,8 @@ internal sealed class AnnouncementAlertConfiguration : IEntityTypeConfiguration<
         builder.Property(x => x.IsEnabled).IsRequired();
         builder.Property(x => x.CreatedAt).IsRequired();
         builder.Property(x => x.UpdatedAt).IsRequired(false);
+        builder.Property(x => x.ExpiresAt).IsRequired(false);
+        builder.Property(x => x.ActiveUntil).IsRequired(false);
 
         builder.Property(x => x.Points)
             .HasConversion(new LocationListConverter(), new ListComparer<Location>())
@@ -78,5 +80,11 @@ internal sealed class AnnouncementAlertConfiguration : IEntityTypeConfiguration<
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => x.UserId);
+
+        // Krok 16: najwyżej jedna dostępność („jestem w okolicy”) na użytkownika – także przy dwóch równoległych żądaniach.
+        // Nazwany indeks – drugi HasIndex(UserId) bez nazwy zmieniłby ten powyżej.
+        builder.HasIndex(x => x.UserId, "UX_AnnouncementAlerts_UserId_Presence")
+            .IsUnique()
+            .HasFilter("[Kind] = N'Presence'");
     }
 }

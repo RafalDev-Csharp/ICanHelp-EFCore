@@ -40,10 +40,16 @@ namespace ICanHelp.Infrastructure.DAL.Migrations
                     b.Property<TimeOnly?>("ActiveTo")
                         .HasColumnType("time");
 
+                    b.Property<DateTime?>("ActiveUntil")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsEnabled")
@@ -87,6 +93,10 @@ namespace ICanHelp.Infrastructure.DAL.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex(new[] { "UserId" }, "UX_AnnouncementAlerts_UserId_Presence")
+                        .IsUnique()
+                        .HasFilter("[Kind] = N'Presence'");
 
                     b.ToTable("AnnouncementAlerts", null, t =>
                         {

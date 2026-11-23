@@ -78,6 +78,22 @@ public sealed class AnnouncementsController : ApiController
             new GetAnnouncementContact { AnnouncementId = announcementId, UserId = CurrentUserId }, cancellationToken));
 
     /// <summary>
+    /// Krok 16, dla właściciela: ilu pomocników jest teraz w okolicy („jestem w okolicy”) albo ma aktywną trasę,
+    /// do której ogłoszenie pasuje. Tylko liczba – nigdy pozycje ani nazwiska. Cudze / brak ogłoszenia → 404.
+    /// </summary>
+    [HttpGet("{announcementId:guid}/helpers-nearby")]
+    [Authorize]
+    [ProducesResponseType<HelpersNearbyDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<HelpersNearbyDto>> GetHelpersNearby(
+        Guid announcementId,
+        [FromServices] IQueryHandler<GetHelpersNearby, HelpersNearbyDto?> handler,
+        CancellationToken cancellationToken)
+        => OkOrNotFound(await handler.HandleAsync(
+            new GetHelpersNearby { AnnouncementId = announcementId, UserId = CurrentUserId }, cancellationToken));
+
+    /// <summary>
     /// Plik zdjęcia (publiczny, jak ogłoszenie). Adres jest w <c>images[].url</c> i <c>thumbnailUrl</c>.
     /// Zdjęcie o danym id nigdy się nie zmienia, więc przeglądarka może je trzymać w cache.
     /// </summary>

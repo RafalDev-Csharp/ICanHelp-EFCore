@@ -47,6 +47,9 @@ public static class Extensions
         services.AddHostedService<OutboxBackgroundService>();
         services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
+        // Krok 16: wygasłe „jestem w okolicy” usuwane w tle (bez historii pozycji).
+        services.AddHostedService<PresenceCleanupService>();
+
         // Krok 15: push to the devices of the user (FCM; without the key – logging only).
         services.AddPush(configuration);
 

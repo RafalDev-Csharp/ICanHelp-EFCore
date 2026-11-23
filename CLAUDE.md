@@ -88,7 +88,7 @@ Api.Tests       Infrastructure/ApiFactory (kontener, RecordingPushSender), Infra
 - Auth: JWT HS256 (`Auth:SigningKey` ≥ 32 bajty, poza Development z env) + refresh tokeny z rotacją. Prywatność: oferty widzi właściciel
   (wszystkie) i pomocnik (swoje), kontakt po akceptacji, wątki tylko dla dwóch uczestników (obcy → 404), cudze zasoby `api/me/*` → 404.
 - Endpointy: `api/users` (+ refresh, sign-out), `api/categories`, `api/announcements` (+ offers, images, conversations, contact,
-  ratings, like), `api/conversations/{id}`, `api/me/` conversations | notifications (+ hub `/hubs/notifications`) | alerts | devices | ratings (+ `pending`).
+  ratings, like), `api/conversations/{id}`, `api/me/` conversations | notifications (+ hub `/hubs/notifications`) | alerts | presence | devices | ratings (+ `pending`).
   Przykłady w `ICanHelp.Api.http`. Porty 5080/7080, `/health`, Swagger w Development.
 - Migracje w `Infrastructure/DAL/Migrations`: `dotnet ef migrations add` działa (Krok 15), ale sprawdź wynik – EF nie zna indeksu
   przestrzennego `IX_Announcements_GeoPoint` (kolumna `GeoPoint`); linie, które go dotykają, usuń.
@@ -162,7 +162,10 @@ cd ICanHelp.Web && npm ci && npm start        # http://localhost:4200 (proxy /ap
 - [x] RODO (22.11.2026, F10 „Prawne”): zgoda przy rejestracji (`acceptTerms`, `TermsAcceptedAt`) i usunięcie konta
   (`DELETE api/users/me` + hasło, anonimizacja „Konto usunięte”, migracja `UserConsentAndDeletion`; Konto → „Usuń konto”).
   `verify.cmd`: dotnet 645/645 (Core 287, Application 233, integracyjne 125), Vitest 466/466. Wdrożyć na Azure.
-- [ ] Krok 16 – „jestem w okolicy” na żądanie → F9 (ekran) → Krok 17 (Capacitor, sklepy; opcjonalnie lokalizacja w tle)
+- [x] Krok 16 (23.11.2026) – „jestem w okolicy”: `AlertKind.Presence` z `ExpiresAt` (0,5–8 h, jeden na użytkownika, sprzątanie
+  w tle), `api/me/presence` (POST → ogłoszenia z 24 h, PUT, DELETE, GET, `nearby`), `alerts/{id}/activate-now`, `helpers-nearby`
+  (tylko liczba); migracja `Presence` (`verify.cmd`: dotnet 683/683, Vitest 466/466).
+- [ ] F9 (ekran „Jestem w okolicy”) → Krok 17 (Capacitor, sklepy; opcjonalnie lokalizacja w tle)
 
 ## Jak pracować z AI (oszczędnie)
 - Jedna sesja = jeden krok. Na start: „Przeczytaj CLAUDE.md i docs/PLAN-…md, zrób Krok N” (frontend: Krok FN).

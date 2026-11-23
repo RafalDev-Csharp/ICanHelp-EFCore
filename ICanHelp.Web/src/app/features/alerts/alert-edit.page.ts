@@ -25,7 +25,7 @@ import { addIcons } from 'ionicons';
 import { notificationsOffOutline } from 'ionicons/icons';
 import type { Observable } from 'rxjs';
 
-import type { AnnouncementDto } from '../../core/api/api-client';
+import type { AlertKind, AnnouncementDto } from '../../core/api/api-client';
 import { AlertsClient } from '../../core/api/api-client';
 import { errorStatus } from '../../core/api/api-errors';
 import { CategoriesService } from '../../core/categories/categories.service';
@@ -135,7 +135,13 @@ export class AlertEditPage implements OnInit {
     if (this.alertId()) {
       return 'Alert';
     }
-    return { Area: 'Alert w okolicy', Route: 'Alert po drodze', Country: 'Alert – cała Polska' }[this.form().kind];
+    const titles: Record<AlertKind, string> = {
+      Area: 'Alert w okolicy',
+      Route: 'Alert po drodze',
+      Country: 'Alert – cała Polska',
+      Presence: 'Jestem w okolicy',
+    };
+    return titles[this.form().kind];
   });
   private readonly categoryName = computed(() => this.categories.name(this.form().categoryId));
 

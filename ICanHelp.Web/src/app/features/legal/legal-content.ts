@@ -62,6 +62,9 @@ export const LEGAL_SECTIONS: readonly LegalSection[] = [
         'aplikacja działała (art. 6 ust. 1 lit. b RODO).',
       'Dane kontaktowe (telefon, e-mail) widzi druga strona dopiero po przyjęciu oferty. Twoja dokładna pozycja nie ' +
         'jest pokazywana innym – używamy jej tylko po kliknięciu „Blisko mnie” lub „Moja pozycja”.',
+      'Gdy sam włączysz „Jestem w okolicy” (za każdym razem potwierdzasz zgodę), zapisujemy tylko Twoją ostatnią ' +
+        'pozycję i czas jej wygaśnięcia (najwyżej 8 h) – bez historii, bez śledzenia w tle. Po wygaśnięciu lub ' +
+        'wyłączeniu pozycja jest usuwana. Inni widzą najwyżej liczbę pomocników w pobliżu, nigdy Twoje położenie.',
       'Aplikacja zapisuje w przeglądarce (localStorage) tylko to, co potrzebne do działania: sesję logowania, motyw ' +
         'i ustawienia powiadomień. Nie używamy plików cookie reklamowych ani analitycznych.',
       'Masz prawo dostępu do swoich danych, ich poprawienia, usunięcia, ograniczenia przetwarzania, przeniesienia ' +

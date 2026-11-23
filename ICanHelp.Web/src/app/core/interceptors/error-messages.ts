@@ -33,6 +33,7 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   ConversationNotFound: 'Nie znaleziono rozmowy.',
   NotificationNotFound: 'Nie znaleziono powiadomienia.',
   AlertNotFound: 'Nie znaleziono alertu.',
+  PresenceNotFound: 'Dostępność „Jestem w okolicy” nie jest włączona albo już wygasła.',
   // Konflikty (409)
   DomainRule: 'Tej operacji nie można teraz wykonać – stan ogłoszenia lub oferty się zmienił.',
   ConcurrencyConflict: 'Ktoś zmienił te dane w międzyczasie – odśwież i spróbuj ponownie.',

@@ -15,20 +15,26 @@ internal sealed class AnnouncementAlertRepository(ICanHelpDbContext db) : IAnnou
         => db.AnnouncementAlerts.SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
 
     public Task<int> CountByUserAsync(UserId userId, CancellationToken cancellationToken = default)
-        => db.AnnouncementAlerts.CountAsync(a => a.UserId == userId, cancellationToken);
+        => db.AnnouncementAlerts.CountAsync(a => a.UserId == userId && a.Kind != AlertKind.Presence,
+            cancellationToken);
+
+    public Task<AnnouncementAlert?> GetPresenceAsync(UserId userId, CancellationToken cancellationToken = default)
+        => db.AnnouncementAlerts.SingleOrDefaultAsync(a => a.UserId == userId && a.Kind == AlertKind.Presence,
+            cancellationToken);
 
     public async Task<IReadOnlyList<AlertCandidate>> FindCandidatesAsync(Id categoryId, UserId excludedUserId,
-        Location point, CancellationToken cancellationToken = default)
+        Location point, DateTime atUtc, CancellationToken cancellationToken = default)
     {
         var origin = Spatial.CreatePoint(point.Latitude, point.Longitude);
 
         // Zone.STIntersects(@point) = 1 – can use the spatial index IX_AnnouncementAlerts_Zone (the radius is already
         // in the zone, so it does not differ per row in the condition). Distance from the shape: centre or route line.
-        // Country (no zone) – every point; no category – every category.
+        // Country (no zone) – every point; no category – every category. Expired availability – skipped already here.
         var rows = await db.AnnouncementAlerts
             .Where(a => a.IsEnabled
                         && (a.CategoryId == null || a.CategoryId == categoryId)
                         && a.UserId != excludedUserId
+                        && (a.ExpiresAt == null || a.ExpiresAt > atUtc)
                         && (a.Kind == AlertKind.Country
                             || EF.Property<Geometry>(a, Spatial.AlertZone).Intersects(origin)))
             .Select(a => new

@@ -18,7 +18,7 @@ internal sealed class GetMyAlertsHandler(ICanHelpDbContext db) : IQueryHandler<G
 
         var alerts = await db.AnnouncementAlerts
             .AsNoTracking()
-            .Where(a => a.UserId == userId)
+            .Where(a => a.UserId == userId && a.Kind != AlertKind.Presence)
             .OrderByDescending(a => a.CreatedAt)
             .ToListAsync(cancellationToken);
 
@@ -35,7 +35,8 @@ internal sealed class GetMyAlertHandler(ICanHelpDbContext db) : IQueryHandler<Ge
 
         var alert = await db.AnnouncementAlerts
             .AsNoTracking()
-            .SingleOrDefaultAsync(a => a.Id == alertId && a.UserId == userId, cancellationToken);
+            .SingleOrDefaultAsync(a => a.Id == alertId && a.UserId == userId && a.Kind != AlertKind.Presence,
+                cancellationToken);
 
         return alert?.AsDto();
     }
@@ -56,7 +57,7 @@ internal sealed class GetAlertPreviewHandler(ICanHelpDbContext db)
 
         var alert = await db.AnnouncementAlerts
             .AsNoTracking()
-            .Where(a => a.Id == alertId && a.UserId == userId)
+            .Where(a => a.Id == alertId && a.UserId == userId && a.Kind != AlertKind.Presence)
             .Select(a => new
             {
                 a.Kind,
@@ -134,6 +135,7 @@ internal static class AlertDtoMapping
                 To = entity.ActiveTo
             },
             IsEnabled = entity.IsEnabled,
+            ActiveUntil = entity.ActiveUntil,
             CreatedAt = entity.CreatedAt,
             UpdatedAt = entity.UpdatedAt
         };

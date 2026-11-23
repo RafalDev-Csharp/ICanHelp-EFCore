@@ -24,5 +24,23 @@ public sealed record Location
         Longitude = longitude;
     }
 
+    /// <summary>
+    /// Great-circle distance in metres (haversine, mean Earth radius). Good enough for "has the user moved" checks –
+    /// distances shown to users come from SQL Server (geography).
+    /// </summary>
+    public double DistanceMetersTo(Location other)
+    {
+        const double earthRadiusMeters = 6_371_000;
+        static double ToRadians(double degrees) => degrees * Math.PI / 180;
+
+        var dLat = ToRadians(other.Latitude - Latitude);
+        var dLon = ToRadians(other.Longitude - Longitude);
+        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2)
+                + Math.Cos(ToRadians(Latitude)) * Math.Cos(ToRadians(other.Latitude))
+                * Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+        return 2 * earthRadiusMeters * Math.Asin(Math.Min(1, Math.Sqrt(a)));
+    }
+
     public override string ToString() => FormattableString.Invariant($"{Latitude}, {Longitude}");
 }

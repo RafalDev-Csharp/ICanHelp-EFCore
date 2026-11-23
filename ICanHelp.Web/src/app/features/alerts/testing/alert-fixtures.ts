@@ -13,6 +13,7 @@ export function alertFixture(changes: Partial<AlertDto> = {}): AlertDto {
     radiusKm: 5,
     schedule: { days: 'All', from: undefined, to: undefined },
     isEnabled: true,
+    activeUntil: undefined,
     createdAt: '2026-11-10T10:00:00',
     updatedAt: undefined,
     ...changes,

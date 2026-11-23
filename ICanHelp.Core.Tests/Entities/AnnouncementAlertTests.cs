@@ -208,10 +208,10 @@ public class AnnouncementAlertTests
         alert.SetSchedule(Owner, WeekDays.Workdays, new TimeOnly(15, 0), new TimeOnly(18, 0), Now);
 
         // 12.01.2026 to poniedziałek, 17.01.2026 – sobota.
-        alert.IsActiveAt(new DateTime(2026, 1, 12, 16, 30, 0)).ShouldBeTrue();
-        alert.IsActiveAt(new DateTime(2026, 1, 12, 18, 0, 0)).ShouldBeFalse();
-        alert.IsActiveAt(new DateTime(2026, 1, 12, 14, 59, 0)).ShouldBeFalse();
-        alert.IsActiveAt(new DateTime(2026, 1, 17, 16, 30, 0)).ShouldBeFalse();
+        alert.IsScheduledAt(new DateTime(2026, 1, 12, 16, 30, 0)).ShouldBeTrue();
+        alert.IsScheduledAt(new DateTime(2026, 1, 12, 18, 0, 0)).ShouldBeFalse();
+        alert.IsScheduledAt(new DateTime(2026, 1, 12, 14, 59, 0)).ShouldBeFalse();
+        alert.IsScheduledAt(new DateTime(2026, 1, 17, 16, 30, 0)).ShouldBeFalse();
     }
 
     [Fact]
@@ -220,9 +220,9 @@ public class AnnouncementAlertTests
         var alert = Area();
         alert.SetSchedule(Owner, WeekDays.All, new TimeOnly(22, 0), new TimeOnly(6, 0), Now);
 
-        alert.IsActiveAt(new DateTime(2026, 1, 12, 23, 0, 0)).ShouldBeTrue();
-        alert.IsActiveAt(new DateTime(2026, 1, 12, 5, 59, 0)).ShouldBeTrue();
-        alert.IsActiveAt(new DateTime(2026, 1, 12, 12, 0, 0)).ShouldBeFalse();
+        alert.IsScheduledAt(new DateTime(2026, 1, 12, 23, 0, 0)).ShouldBeTrue();
+        alert.IsScheduledAt(new DateTime(2026, 1, 12, 5, 59, 0)).ShouldBeTrue();
+        alert.IsScheduledAt(new DateTime(2026, 1, 12, 12, 0, 0)).ShouldBeFalse();
     }
 
     [Fact]
@@ -231,8 +231,8 @@ public class AnnouncementAlertTests
         var alert = Area();
         alert.SetSchedule(Owner, WeekDays.Weekend, null, null, Now);
 
-        alert.IsActiveAt(new DateTime(2026, 1, 17, 3, 0, 0)).ShouldBeTrue();
-        alert.IsActiveAt(new DateTime(2026, 1, 12, 3, 0, 0)).ShouldBeFalse();
+        alert.IsScheduledAt(new DateTime(2026, 1, 17, 3, 0, 0)).ShouldBeTrue();
+        alert.IsScheduledAt(new DateTime(2026, 1, 12, 3, 0, 0)).ShouldBeFalse();
     }
 
     [Fact]

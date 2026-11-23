@@ -19,6 +19,10 @@ public sealed record AlertDto
     public double RadiusKm { get; init; }
     public AlertScheduleDto Schedule { get; init; } = new();
     public bool IsEnabled { get; init; }
+
+    /// <summary>"Aktywuj teraz" (Krok 16): works regardless of the schedule until this moment; <c>null</c> = never activated.</summary>
+    public DateTime? ActiveUntil { get; init; }
+
     public DateTime CreatedAt { get; init; }
     public DateTime? UpdatedAt { get; init; }
 }

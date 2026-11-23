@@ -67,7 +67,8 @@ internal sealed class FakePasswordManager : IPasswordManager
 
 internal sealed class FixedClock : IClock
 {
-    public DateTime UtcNow { get; init; } = new(2026, 1, 10, 12, 0, 0, DateTimeKind.Utc);
+    // set (nie init): testy dostępności przesuwają czas w trakcie.
+    public DateTime UtcNow { get; set; } = new(2026, 1, 10, 12, 0, 0, DateTimeKind.Utc);
 }
 
 internal sealed class FakeAuthenticator : IAuthenticator
@@ -272,12 +273,16 @@ internal sealed class InMemoryAnnouncementAlertRepository : IAnnouncementAlertRe
         => Task.FromResult(Alerts.SingleOrDefault(a => a.Id == id));
 
     public Task<int> CountByUserAsync(UserId userId, CancellationToken cancellationToken = default)
-        => Task.FromResult(Alerts.Count(a => a.UserId == userId));
+        => Task.FromResult(Alerts.Count(a => a.UserId == userId && a.Kind != AlertKind.Presence));
+
+    public Task<AnnouncementAlert?> GetPresenceAsync(UserId userId, CancellationToken cancellationToken = default)
+        => Task.FromResult(Alerts.SingleOrDefault(a => a.UserId == userId && a.Kind == AlertKind.Presence));
 
     public Task<IReadOnlyList<AlertCandidate>> FindCandidatesAsync(Id categoryId, UserId excludedUserId,
-        Location point, CancellationToken cancellationToken = default)
+        Location point, DateTime atUtc, CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<AlertCandidate>>(Alerts
-            .Where(a => a.IsEnabled && a.CategoryId == categoryId && a.UserId != excludedUserId)
+            .Where(a => a.IsEnabled && (a.CategoryId is null || a.CategoryId == categoryId)
+                        && a.UserId != excludedUserId && !a.IsExpiredAt(atUtc))
             .Select(a => new AlertCandidate(a, Distances.TryGetValue(a.Id, out var d) ? d : 1000))
             .Where(c => !double.IsNaN(c.DistanceMeters))
             .ToList());

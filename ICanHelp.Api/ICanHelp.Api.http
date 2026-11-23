@@ -515,6 +515,14 @@ GET {{baseUrl}}/api/me/alerts/{{createRouteAlert.response.body.$.id}}/preview?li
 Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
 
 ###
+# Krok 16: „wracam teraz trasą do domu (2 h)” – trasa działa od teraz mimo harmonogramu (0,5–8 h)
+POST {{baseUrl}}/api/me/alerts/{{createRouteAlert.response.body.$.id}}/activate-now
+Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "hours": 2 }
+
+###
 POST {{baseUrl}}/api/me/alerts/{{createAreaAlert.response.body.$.id}}/disable
 Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
 
@@ -525,3 +533,45 @@ Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
 ###
 DELETE {{baseUrl}}/api/me/alerts/{{createAreaAlert.response.body.$.id}}
 Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
+
+### ======== Krok 16: „jestem w okolicy” (dostępność na żądanie) ========
+# Włączenie (ponownie = nadpisanie): pozycja, promień, kategoria (brak = wszystkie), 0,5–8 h, zgoda przy każdym włączeniu.
+# Odpowiedź: otwarte ogłoszenia z ostatnich 24 h w promieniu, od najbliższych.
+POST {{baseUrl}}/api/me/presence?limit=20
+Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "position": { "latitude": 53.84, "longitude": 22.98 },
+  "radiusKm": 5,
+  "categoryId": "{{categoryId}}",
+  "subcategoryIds": [],
+  "hours": 3,
+  "locationConsent": true
+}
+
+###
+GET {{baseUrl}}/api/me/presence
+Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
+
+###
+GET {{baseUrl}}/api/me/presence/nearby?limit=20
+Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
+
+###
+# Nowa pozycja (aplikacja otwarta): zapis najwyżej raz na minutę i po przesunięciu > 200 m, inaczej 204 bez zapisu
+PUT {{baseUrl}}/api/me/presence
+Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "position": { "latitude": 53.86, "longitude": 22.97 } }
+
+###
+# Koniec dostępności – pozycja usunięta
+DELETE {{baseUrl}}/api/me/presence
+Authorization: Bearer {{signInHelper.response.body.$.accessToken}}
+
+###
+# Dla właściciela ogłoszenia: ilu pomocników jest teraz w okolicy / na trasie (tylko liczba)
+GET {{baseUrl}}/api/announcements/{{announcementId}}/helpers-nearby
+Authorization: Bearer {{signIn.response.body.$.accessToken}}

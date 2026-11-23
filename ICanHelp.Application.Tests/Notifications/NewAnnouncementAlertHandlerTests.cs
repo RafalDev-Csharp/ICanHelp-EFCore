@@ -220,6 +220,42 @@ public class NewAnnouncementAlertHandlerTests
     }
 
     [Fact]
+    public async Task Presence_NotifiesWhileActive_NotAfterExpiry()
+    {
+        var presence = AnnouncementAlert.StartPresence(Id.New(), _plumber, new Location(53.84, 22.98), 5, _plumbing.Id,
+            [], TimeSpan.FromHours(1), Now.AddMinutes(-30));
+        _alerts.Alerts.Add(presence);
+        var handler = CreateHandler();
+
+        var (activeId, active) = Publish("W czasie dostępności");
+        await handler.HandleAsync(activeId, active);
+
+        var notification = _notifications.Notifications.ShouldHaveSingleItem();
+        NotificationPayload.Deserialize(notification.Payload)[NotificationPayload.AlertKind].ShouldBe("Presence");
+        notification.ToDto().Title.ShouldBe("Nowe ogłoszenie blisko Ciebie");
+
+        // 31 minut później dostępność już wygasła.
+        var (expiredId, expired) = Publish("Po wygaśnięciu", at: Now.AddMinutes(31));
+        await handler.HandleAsync(expiredId, expired);
+
+        _notifications.Notifications.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task ActivatedNow_WorksOutsideTheSchedule()
+    {
+        // Harmonogram tylko w weekend, a jest środa – „aktywuj teraz” na 2 h i tak daje powiadomienie.
+        var alert = AddAlert(_plumber);
+        alert.SetSchedule(_plumber, WeekDays.Weekend, null, null, Now);
+        alert.ActivateFor(_plumber, TimeSpan.FromHours(2), Now.AddMinutes(-10));
+        var (eventId, e) = Publish();
+
+        await CreateHandler().HandleAsync(eventId, e);
+
+        _notifications.Notifications.ShouldHaveSingleItem().UserId.ShouldBe(_plumber);
+    }
+
+    [Fact]
     public async Task QuietHours_NotificationIsSaved_ButNotDeliveredLive()
     {
         AddAlert(_plumber);

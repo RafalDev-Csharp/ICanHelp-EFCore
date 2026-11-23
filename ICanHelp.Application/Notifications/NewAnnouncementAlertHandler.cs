@@ -38,7 +38,7 @@ internal sealed class NewAnnouncementAlertHandler(IAnnouncementRepository announ
         var timeZone = options.GetTimeZone();
         var publishedLocal = TimeZoneInfo.ConvertTimeFromUtc(e.OccurredAt.AsUtc(), timeZone);
 
-        var matches = await FindMatchesAsync(e, publishedLocal, cancellationToken);
+        var matches = await FindMatchesAsync(e, timeZone, cancellationToken);
         if (matches.Count == 0)
         {
             return;
@@ -85,23 +85,24 @@ internal sealed class NewAnnouncementAlertHandler(IAnnouncementRepository announ
     }
 
     /// <summary>
-    /// Alerty, do których ogłoszenie pasuje (strefa – baza; kategoria, podkategorie i harmonogram – domena),
-    /// po jednym na użytkownika: ten, od którego kształtu jest najbliżej.
+    /// Alerty, do których ogłoszenie pasuje (strefa – baza; kategoria, podkategorie, harmonogram, „aktywny teraz”
+    /// i wygaśnięcie dostępności – domena), po jednym na użytkownika: ten, od którego kształtu jest najbliżej.
     /// </summary>
-    private async Task<List<AlertCandidate>> FindMatchesAsync(AnnouncementPublished e, DateTime publishedLocal,
+    private async Task<List<AlertCandidate>> FindMatchesAsync(AnnouncementPublished e, TimeZoneInfo timeZone,
         CancellationToken cancellationToken)
     {
         var ownerId = new UserId(e.OwnerId);
         var categoryId = new Id(e.CategoryId);
         var subcategoryId = new Id(e.SubcategoryId);
+        var publishedAt = e.OccurredAt.AsUtc();
 
         var candidates = await alerts.FindCandidatesAsync(categoryId, ownerId, new Location(e.Latitude, e.Longitude),
-            cancellationToken);
+            publishedAt, cancellationToken);
 
         return candidates
             .Where(c => !c.Alert.IsOwnedBy(ownerId)
                         && c.Alert.Matches(categoryId, subcategoryId)
-                        && c.Alert.IsActiveAt(publishedLocal))
+                        && c.Alert.IsActiveAt(publishedAt, timeZone))
             .GroupBy(c => c.Alert.UserId)
             .Select(g => g.OrderBy(c => c.DistanceMeters).First())
             .ToList();

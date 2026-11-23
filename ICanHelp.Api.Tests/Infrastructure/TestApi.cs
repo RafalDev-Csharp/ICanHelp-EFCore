@@ -139,6 +139,26 @@ public static class TestApi
         updated.ShouldBe(1);
     }
 
+    /// <summary>
+    /// Krok 16 – ten sam wyjątek co wyżej: cofa w czasie dostępność („jestem w okolicy”) użytkownika – włączenie,
+    /// ostatni zapis pozycji i wygaśnięcie – zamiast czekać minutę (odświeżanie pozycji) albo godziny (wygaśnięcie).
+    /// </summary>
+    public static async Task BackdatePresenceAsync(this ApiFactory factory, Guid userId, TimeSpan by)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ICanHelpDbContext>();
+        var seconds = -(int)by.TotalSeconds;
+        var updated = await db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+             UPDATE AnnouncementAlerts
+             SET CreatedAt = DATEADD(second, {seconds}, CreatedAt),
+                 UpdatedAt = DATEADD(second, {seconds}, UpdatedAt),
+                 ExpiresAt = DATEADD(second, {seconds}, ExpiresAt)
+             WHERE UserId = {userId} AND Kind = 'Presence'
+             """);
+        updated.ShouldBe(1);
+    }
+
     public static async Task<List<NotificationDto>> GetNotificationsAsync(this TestUser user, bool unreadOnly = false)
     {
         var notifications = await user.Client.GetFromJsonAsync<List<NotificationDto>>(

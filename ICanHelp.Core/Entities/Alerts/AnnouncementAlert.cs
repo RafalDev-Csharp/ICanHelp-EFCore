@@ -11,7 +11,10 @@ namespace ICanHelp.Core.Entities.Alerts;
 /// <item><see cref="AlertKind.Route"/> – <see cref="RadiusKm"/> on both sides of a line (<see cref="RoutePoints"/>, e.g.
 /// work → home; the polyline comes from a routing service on the client).</item>
 /// <item><see cref="AlertKind.Country"/> – everywhere (no points, <see cref="RadiusKm"/> = 0).</item>
+/// <item><see cref="AlertKind.Presence"/> (Krok 16, "jestem w okolicy") – <see cref="RadiusKm"/> around the user's current
+/// position until <see cref="ExpiresAt"/>; created by <see cref="StartPresence"/>, at most one per user, no history.</item>
 /// </list>
+/// A saved alert can also be turned on "now, for N hours" regardless of its schedule (<see cref="ActivateFor"/>).
 /// No <see cref="CategoryId"/> = every category (then no subcategories either).
 /// The domain keeps plain points; the geometry (<c>Shape</c> = point or LINESTRING, <c>Zone</c> = shape buffered by the
 /// radius in metres) exists only in the database (Infrastructure), so Core stays free of NetTopologySuite.
@@ -24,6 +27,16 @@ public class AnnouncementAlert
     public const double MaxRadiusKm = 50;
     public const int MaxRoutePoints = 1000;
     public const int MaxSubcategories = 20;
+
+    /// <summary>"Jestem w okolicy" / "aktywuj teraz": from half an hour to a working day.</summary>
+    public static readonly TimeSpan MinActiveFor = TimeSpan.FromMinutes(30);
+    public static readonly TimeSpan MaxActiveFor = TimeSpan.FromHours(8);
+
+    /// <summary>A new position of a presence is saved at most once a minute and only after moving more than 200 m.</summary>
+    public static readonly TimeSpan MinPresenceMoveInterval = TimeSpan.FromMinutes(1);
+    public const double MinPresenceMoveMeters = 200;
+
+    public const string PresenceName = "Jestem w okolicy";
 
     public Id Id { get; private set; }
 
@@ -55,7 +68,13 @@ public class AnnouncementAlert
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
 
-    public Location? Center => Kind == AlertKind.Area ? Points[0] : null;
+    /// <summary>Presence only: when the availability ends (afterwards the alert is ignored and removed in the background).</summary>
+    public DateTime? ExpiresAt { get; private set; }
+
+    /// <summary>Other kinds: "active now" until this moment, regardless of the days/hours of the schedule.</summary>
+    public DateTime? ActiveUntil { get; private set; }
+
+    public Location? Center => Kind is AlertKind.Area or AlertKind.Presence ? Points[0] : null;
     public IReadOnlyList<Location> RoutePoints => Kind == AlertKind.Route ? Points : Array.Empty<Location>();
 
     // Required by EF Core.
@@ -66,7 +85,7 @@ public class AnnouncementAlert
     public AnnouncementAlert(Id id, UserId userId, StringObject name, AlertKind kind, Id? categoryId,
         IEnumerable<Id> subcategoryIds, IEnumerable<Location> points, double radiusKm, DateTime createdAtUtc)
     {
-        if (!Enum.IsDefined(kind))
+        if (!Enum.IsDefined(kind) || kind == AlertKind.Presence)
         {
             throw new InvalidAlertException($"Alert kind: {kind} is invalid.");
         }
@@ -83,6 +102,86 @@ public class AnnouncementAlert
         IsEnabled = true;
         CreatedAt = createdAtUtc;
     }
+
+    /// <summary>
+    /// Krok 16: "jestem tu przez N godzin" – the current position, a radius and categories until now + duration.
+    /// The handler makes sure the user has at most one (an existing one is restarted with <see cref="RestartPresence"/>).
+    /// </summary>
+    public static AnnouncementAlert StartPresence(Id id, UserId userId, Location position, double radiusKm,
+        Id? categoryId, IEnumerable<Id> subcategoryIds, TimeSpan duration, DateTime nowUtc)
+    {
+        var alert = new AnnouncementAlert
+        {
+            Id = id,
+            UserId = userId,
+            Name = PresenceName,
+            Kind = AlertKind.Presence,
+            Points = [],
+            SubcategoryIds = [],
+            ActiveDays = WeekDays.All,
+            IsEnabled = true,
+            CreatedAt = nowUtc
+        };
+
+        alert.SetPresence(position, radiusKm, categoryId, subcategoryIds, duration, nowUtc);
+        return alert;
+    }
+
+    /// <summary>Turning the availability on again overwrites everything: position, radius, categories and time.</summary>
+    public void RestartPresence(UserId actorId, Location position, double radiusKm, Id? categoryId,
+        IEnumerable<Id> subcategoryIds, TimeSpan duration, DateTime nowUtc)
+    {
+        EnsureOwner(actorId);
+        EnsurePresence();
+
+        SetPresence(position, radiusKm, categoryId, subcategoryIds, duration, nowUtc);
+        IsEnabled = true;
+        UpdatedAt = nowUtc;
+    }
+
+    /// <summary>
+    /// A new position while the app is open. Saved only when the last save was at least
+    /// <see cref="MinPresenceMoveInterval"/> ago and the user moved more than <see cref="MinPresenceMoveMeters"/>;
+    /// otherwise nothing changes and the result is <c>false</c> (the database does not recompute the zone for nothing).
+    /// </summary>
+    public bool MovePresence(UserId actorId, Location position, DateTime nowUtc)
+    {
+        EnsureOwner(actorId);
+        EnsurePresence();
+
+        if (IsExpiredAt(nowUtc))
+        {
+            throw new DomainRuleException("Your availability has already ended – turn it on again.");
+        }
+
+        var lastSavedAt = UpdatedAt ?? CreatedAt;
+        if (nowUtc - lastSavedAt < MinPresenceMoveInterval
+            || Points[0].DistanceMetersTo(position) <= MinPresenceMoveMeters)
+        {
+            return false;
+        }
+
+        Points = [position];
+        UpdatedAt = nowUtc;
+        return true;
+    }
+
+    /// <summary>
+    /// "Wracam teraz trasą do domu (2 h)": the alert works from now for <paramref name="duration"/> regardless of the
+    /// days/hours of its schedule (quiet hours still apply to live delivery). Turns a disabled alert on.
+    /// </summary>
+    public void ActivateFor(UserId actorId, TimeSpan duration, DateTime nowUtc)
+    {
+        EnsureOwner(actorId);
+        EnsureNotPresence();
+
+        ActiveUntil = nowUtc + ToDuration(duration);
+        IsEnabled = true;
+        UpdatedAt = nowUtc;
+    }
+
+    /// <summary>Presence after <see cref="ExpiresAt"/>; other kinds never expire.</summary>
+    public bool IsExpiredAt(DateTime atUtc) => Kind == AlertKind.Presence && ExpiresAt <= atUtc;
 
     /// <summary>A user can have at most <see cref="MaxPerUser"/> alerts (the handler counts them).</summary>
     public static void EnsureCanCreate(int alertsOwned)
@@ -101,6 +200,7 @@ public class AnnouncementAlert
         IEnumerable<Location> points, double radiusKm, DateTime changedAtUtc)
     {
         EnsureOwner(actorId);
+        EnsureNotPresence();
 
         var newPoints = ToPoints(Kind, points);
         var newSubcategories = ToSubcategories(categoryId, subcategoryIds);
@@ -125,6 +225,7 @@ public class AnnouncementAlert
         DateTime changedAtUtc)
     {
         EnsureOwner(actorId);
+        EnsureNotPresence();
 
         if (activeDays == WeekDays.None || (activeDays & ~WeekDays.All) != 0)
         {
@@ -160,10 +261,31 @@ public class AnnouncementAlert
            && (SubcategoryIds.Count == 0 || SubcategoryIds.Contains(subcategoryId));
 
     /// <summary>
+    /// Does the alert work at <paramref name="atUtc"/>? Presence – until <see cref="ExpiresAt"/>; others – while
+    /// "active now" (<see cref="ActiveUntil"/>), otherwise by the schedule in <paramref name="timeZone"/>.
+    /// Enabled / category are checked by <see cref="Matches"/>.
+    /// </summary>
+    public bool IsActiveAt(DateTime atUtc, TimeZoneInfo timeZone)
+    {
+        if (Kind == AlertKind.Presence)
+        {
+            return !IsExpiredAt(atUtc);
+        }
+
+        if (ActiveUntil > atUtc)
+        {
+            return true;
+        }
+
+        var utc = DateTime.SpecifyKind(atUtc, DateTimeKind.Utc);
+        return IsScheduledAt(TimeZoneInfo.ConvertTimeFromUtc(utc, timeZone));
+    }
+
+    /// <summary>
     /// Does the schedule allow a notification at <paramref name="localTime"/> (the user's time zone – the caller converts)?
     /// For hours over midnight (22:00–06:00) the day is the day of <paramref name="localTime"/>.
     /// </summary>
-    public bool IsActiveAt(DateTime localTime)
+    public bool IsScheduledAt(DateTime localTime)
     {
         if (!ActiveDays.Includes(localTime.DayOfWeek))
         {
@@ -204,6 +326,52 @@ public class AnnouncementAlert
         }
     }
 
+    private void EnsurePresence()
+    {
+        if (Kind != AlertKind.Presence)
+        {
+            throw new DomainRuleException("This alert is not the availability (jestem w okolicy).");
+        }
+    }
+
+    private void EnsureNotPresence()
+    {
+        if (Kind == AlertKind.Presence)
+        {
+            throw new DomainRuleException("The availability (jestem w okolicy) is changed by turning it on again.");
+        }
+    }
+
+    private void SetPresence(Location position, double radiusKm, Id? categoryId, IEnumerable<Id> subcategoryIds,
+        TimeSpan duration, DateTime nowUtc)
+    {
+        var newPoints = ToPoints(AlertKind.Presence, [position ?? throw new InvalidAlertException("Position is required.")]);
+        var newSubcategories = ToSubcategories(categoryId, subcategoryIds);
+        var newRadius = ToRadius(AlertKind.Presence, radiusKm);
+        var expiresAt = nowUtc + ToDuration(duration);
+
+        if (!Points.SequenceEqual(newPoints))
+        {
+            Points = newPoints;
+        }
+
+        CategoryId = categoryId;
+        SubcategoryIds = newSubcategories;
+        RadiusKm = newRadius;
+        ExpiresAt = expiresAt;
+    }
+
+    private static TimeSpan ToDuration(TimeSpan duration)
+    {
+        if (duration < MinActiveFor || duration > MaxActiveFor)
+        {
+            throw new InvalidAlertException(
+                $"Time must be between {MinActiveFor.TotalHours:0.#} and {MaxActiveFor.TotalHours:0.#} hours.");
+        }
+
+        return duration;
+    }
+
     /// <summary>Country has no zone – whatever was sent, the radius is 0.</summary>
     private static double ToRadius(AlertKind kind, double radiusKm)
     {
@@ -234,7 +402,7 @@ public class AnnouncementAlert
             return list;
         }
 
-        if (kind == AlertKind.Area)
+        if (kind is AlertKind.Area or AlertKind.Presence)
         {
             if (list.Length != 1)
             {

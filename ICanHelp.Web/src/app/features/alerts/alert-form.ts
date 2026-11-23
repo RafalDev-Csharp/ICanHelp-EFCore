@@ -78,6 +78,8 @@ const DEFAULT_RADIUS: Record<AlertKind, number> = {
   Area: ALERT_RULES.radiusKm.defaultArea,
   Route: ALERT_RULES.radiusKm.defaultRoute,
   Country: 0,
+  // „Jestem w okolicy” nie jest na liście alertów (api/me/presence) – wpis tylko dla kompletności typu.
+  Presence: ALERT_RULES.radiusKm.defaultArea,
 };
 
 export function emptyAlertForm(kind: AlertKind): AlertFormValue {

@@ -10,5 +10,11 @@ public enum AlertKind
     Route,
 
     /// <summary>The whole country (the app works only in Poland): no points, no radius – every new announcement.</summary>
-    Country
+    Country,
+
+    /// <summary>
+    /// Krok 16, "jestem w okolicy": the user's current position for a few hours (<c>ExpiresAt</c>), turned on by hand.
+    /// At most one per user, outside the limit of alerts, not on the list of alerts (<c>api/me/presence</c>).
+    /// </summary>
+    Presence
 }

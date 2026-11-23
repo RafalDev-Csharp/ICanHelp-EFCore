@@ -74,13 +74,18 @@ public static class NotificationTextFormatter
             }
             case NotificationType.NewAnnouncementNearby:
             {
-                var where = Get(parameters, NotificationPayload.AlertKind) switch
+                var kind = Get(parameters, NotificationPayload.AlertKind);
+                var where = kind switch
                 {
                     nameof(AlertKind.Route) => " po drodze",
                     nameof(AlertKind.Country) => string.Empty,
+                    nameof(AlertKind.Presence) => " blisko Ciebie",
                     _ => " w okolicy"
                 };
-                var alertName = Get(parameters, NotificationPayload.AlertName);
+                // Dostępność („jestem w okolicy”) nie jest alertem z nazwą – bez „alert „…””.
+                var alertName = kind == nameof(AlertKind.Presence)
+                    ? string.Empty
+                    : Get(parameters, NotificationPayload.AlertName);
                 var details = string.Join(" · ", new[]
                 {
                     PolishFormat.Distance(Get(parameters, NotificationPayload.DistanceKm)),

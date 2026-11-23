@@ -87,6 +87,7 @@ export class AlertsPage implements ViewWillEnter {
     Area: 'location-outline',
     Route: 'navigate-outline',
     Country: 'earth-outline',
+    Presence: 'location-outline',
   };
 
   constructor() {

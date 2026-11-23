@@ -276,3 +276,10 @@
 - Api (`AlertsController`, `api/me/alerts`): GET lista, GET `{id}`, POST (201), PATCH (null = bez zmian; nowa kategoria bez
   podkategorii = cała kategoria; `allCategories: true` = wszystkie kategorie; `schedule` zastępuje harmonogram), DELETE, POST `{id}/enable|disable`, GET `{id}/preview?limit=`
   (otwarte ogłoszenia w strefie teraz – `GeoPoint.STIntersects(@zone)`, podkategorie w pamięci z max 500 najnowszych).
+- Krok 16, „jestem w okolicy”: ten sam agregat, `Kind = Presence` (punkt = bieżąca pozycja, `ExpiresAt`, 0,5–8 h, najwyżej jeden na
+  użytkownika – unikalny filtrowany indeks, poza limitem 10 i poza `api/me/alerts`). Zapisany alert: `ActivateFor` → `ActiveUntil`
+  (działa mimo harmonogramu; cisza nocna nadal). Aktywność: `IsActiveAt(atUtc, timeZone)`; `FindCandidatesAsync` pomija wygasłe w SQL.
+  `PresenceCleanupService` (Infrastructure, co 15 min) usuwa wygasłe – bez historii pozycji. Api: `PresenceController`
+  (`api/me/presence`: POST włącza + zwraca otwarte ogłoszenia z 24 h od najbliższych, PUT pozycja – raz na minutę i > 200 m,
+  DELETE, GET, GET `nearby`), `POST api/me/alerts/{id}/activate-now`, `GET api/announcements/{id}/helpers-nearby` (tylko właściciel,
+  tylko liczba różnych pomocników z aktywnym Presence / Route).

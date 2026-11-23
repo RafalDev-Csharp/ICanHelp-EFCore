@@ -179,32 +179,47 @@ Zrobione w Kroku 15 (10.11.2026, decyzje):
 Przykład: hydraulik kończy pracę w Suwałkach o 16:00, klika „Wracam teraz trasą do domu (2 h)” albo, będąc w Augustowie,
 „Jestem tu przez 3 h, 5 km, Hydraulika”. Od razu widzi otwarte ogłoszenia, które pasują, a przez ten czas dostaje push o nowych.
 
-- [ ] Core: alert z czasem wygaśnięcia zamiast nowego mechanizmu – w `AnnouncementAlert`:
+- [x] Core: alert z czasem wygaśnięcia zamiast nowego mechanizmu – w `AnnouncementAlert`:
       - nowy `Kind = Presence` (punkt = bieżąca pozycja), pole `ExpiresAt?`; najwyżej **jeden** na użytkownika (ponowne włączenie
         nadpisuje pozycję/promień/kategorie/czas), nie wlicza się do limitu 10; czas trwania 0,5–8 h; harmonogram dni/godzin nie dotyczy;
       - dla `Route`: `ActiveUntil?` – „aktywuj teraz na N godzin” (pomija harmonogram dni/godzin, ale nie ciszę nocną);
       - `IsActiveAt(at)` uwzględnia `ExpiresAt`/`ActiveUntil` (czas parametrem, jak wszędzie).
       Ponowne użycie: trigger `Zone`, indeks przestrzenny, `FindCandidatesAsync`, antyspam i `NewAnnouncementNearby` z Kroku 14 –
       bez nowych zapytań dopasowania. Przypadek „kategorie”: wybrane przy włączeniu (domyślnie jak ostatnio); puste = wszystkie.
-- [ ] Application/Infrastructure: zapytanie `FindCandidatesAsync` pomija wygasłe (`ExpiresAt > @now`, także w SQL – mniej wierszy).
+- [x] Application/Infrastructure: zapytanie `FindCandidatesAsync` pomija wygasłe (`ExpiresAt > @now`, także w SQL – mniej wierszy).
       Sprzątanie: wygasłe `Presence` usuwane w tle (np. w `OutboxBackgroundService` albo osobnym serwisie, co 15 min) –
       **nie trzymamy historii pozycji**.
-- [ ] Dopasowanie w drugą stronę: odpowiedź na włączenie dostępności = lista ogłoszeń `Open` z ostatnich 24 h w strefie
+- [x] Dopasowanie w drugą stronę: odpowiedź na włączenie dostępności = lista ogłoszeń `Open` z ostatnich 24 h w strefie
       (jak `preview` z Kroku 14, posortowana po odległości) – pokazana na ekranie, bez powiadomień.
-- [ ] Odświeżanie pozycji, póki aplikacja jest otwarta: `PUT api/me/presence` z nową pozycją – nie częściej niż co 1 min i tylko
+- [x] Odświeżanie pozycji, póki aplikacja jest otwarta: `PUT api/me/presence` z nową pozycją – nie częściej niż co 1 min i tylko
       przy przesunięciu > 200 m (sprawdza backend, nadmiarowe żądania → 204 bez zapisu). Bez śledzenia w tle.
-- [ ] Api: `POST api/me/presence` (lat/lon, promień, kategoria/podkategorie, czas trwania) → lista ogłoszeń w okolicy,
+- [x] Api: `POST api/me/presence` (lat/lon, promień, kategoria/podkategorie, czas trwania) → lista ogłoszeń w okolicy,
       `PUT api/me/presence` (nowa pozycja), `DELETE api/me/presence` (koniec dostępności = usunięcie wiersza),
       `GET api/me/presence`; `POST api/me/alerts/{id}/activate-now` (body: liczba godzin) dla trasy.
-- [ ] Dla zleceniodawcy (opcjonalnie, buduje atrakcyjność): `GET api/announcements/{id}/helpers-nearby` – **tylko liczba**
+- [x] Dla zleceniodawcy (opcjonalnie, buduje atrakcyjność): `GET api/announcements/{id}/helpers-nearby` – **tylko liczba**
       pomocników z aktywną dostępnością/trasą pasującą do ogłoszenia, tylko dla właściciela. Nigdy pozycji ani nazwisk.
-- [ ] Prywatność: dokładna pozycja nie wychodzi poza użytkownika; zgoda wyrażana kliknięciem przy każdym włączeniu
+- [x] Prywatność: dokładna pozycja nie wychodzi poza użytkownika; zgoda wyrażana kliknięciem przy każdym włączeniu
       (informacja w polityce prywatności – lokalizacja to dane osobowe).
-- [ ] Migracja (kolumny `ExpiresAt`, `ActiveUntil`, ewentualnie filtr w indeksach) – ręcznie, bez linii o `GeoPoint`.
-- [ ] Testy: Core (jeden `Presence` na użytkownika, limity czasu, `IsActiveAt` z wygaśnięciem, `ActiveUntil` pomija harmonogram),
+- [x] Migracja (kolumny `ExpiresAt`, `ActiveUntil`, ewentualnie filtr w indeksach) – ręcznie, bez linii o `GeoPoint`.
+- [x] Testy: Core (jeden `Presence` na użytkownika, limity czasu, `IsActiveAt` z wygaśnięciem, `ActiveUntil` pomija harmonogram),
       Api (włączenie → lista ogłoszeń w promieniu; nowe ogłoszenie w promieniu → powiadomienie; po wygaśnięciu → brak;
       `DELETE` → brak; trasa aktywowana poza harmonogramem → powiadomienie; licznik pomocników tylko dla właściciela).
-- [ ] `dotnet build` + `dotnet test`, commit.
+- [x] `dotnet build` + `dotnet test` – 23.11.2026 (`verify.cmd`): dotnet 683/683 (Core 309, Application 242, integracyjne 132),
+      Vitest 466/466; commit robi autor.
+
+Zrobione w Kroku 16 (23.11.2026, decyzje):
+- `Presence` tworzy tylko `AnnouncementAlert.StartPresence` (konstruktor zapisanego alertu go odrzuca); przez `api/me/alerts` jest
+  niewidoczny (lista, szczegóły, PATCH, DELETE, enable → 404), więc nie da się mu ustawić harmonogramu ani nazwy.
+- „Aktywuj teraz” (`ActivateFor`) działa dla każdego zapisanego alertu (obszar, trasa, cała Polska), nie tylko trasy, i włącza
+  wyłączony alert – świadome kliknięcie użytkownika. Wcześniejszego zakończenia aktywacji nie ma (mija samo).
+- Zgoda: `locationConsent: true` w każdym `POST api/me/presence` (bez niej 400). `PUT` bez aktywnej dostępności → 404
+  `PresenceNotFound` (front ma wtedy zaproponować ponowne włączenie); nadmiarowy `PUT` → 204 bez zapisu.
+- `DELETE api/me/presence` bez dostępności → 204 (idempotentne). Wygasłe wiersze usuwa `PresenceCleanupService` co 15 min.
+- Licznik `helpers-nearby` liczy różnych użytkowników z aktywnym `Presence` albo `Route` (wg harmonogramu lub „aktywuj teraz”);
+  zwykły obszar („dom”) i cała Polska się nie liczą – to nie jest sygnał „mam teraz czas”.
+- „Kategorie domyślnie jak ostatnio” – po stronie frontu (F9), bo wygasły wiersz jest usuwany.
+- W testach integracyjnych czas przesuwa `TestApi.BackdatePresenceAsync` (UPDATE w bazie), a nie zegar API – zmieniony
+  zegar zepsułby tokeny JWT (jak przy `BackdateAcceptanceAsync`).
 
 ## Krok 17 (później, z aplikacją w sklepach) – tryb automatyczny
 

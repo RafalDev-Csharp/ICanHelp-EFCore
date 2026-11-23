@@ -4,6 +4,7 @@ using ICanHelp.Core.Entities.Alerts;
 using ICanHelp.Core.Entities.Negotiations;
 using ICanHelp.Core.Entities.Notifications;
 using ICanHelp.Core.Entities.Users;
+using ICanHelp.Core.Enums;
 using ICanHelp.Core.Repositories;
 using ICanHelp.Core.ValueObjects;
 
@@ -62,7 +63,10 @@ internal static class RepositoryExtensions
         Guid alertId, UserId userId, CancellationToken cancellationToken)
     {
         var alert = await alerts.GetByIdAsync(new Id(alertId), cancellationToken);
-        return alert is not null && alert.IsOwnedBy(userId) ? alert : throw new AlertNotFoundException(alertId);
+        // Dostępność („jestem w okolicy”) ma własne endpointy – przez api/me/alerts jej nie widać.
+        return alert is not null && alert.IsOwnedBy(userId) && alert.Kind != AlertKind.Presence
+            ? alert
+            : throw new AlertNotFoundException(alertId);
     }
 
     public static async Task<UserDevice> GetOwnedOrThrowAsync(this IUserDeviceRepository devices,

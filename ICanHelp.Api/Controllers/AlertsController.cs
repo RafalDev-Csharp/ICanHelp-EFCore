@@ -112,6 +112,22 @@ public sealed class AlertsController : ApiController
         CancellationToken cancellationToken)
         => Send(new SetAlertEnabled(alertId, CurrentUserId, IsEnabled: true), handler, cancellationToken);
 
+    /// <summary>
+    /// Krok 16, „wracam teraz trasą do domu (2 h)”: alert działa od teraz przez <c>hours</c> (0,5–8) bez względu na
+    /// harmonogram dni / godzin (cisza nocna nadal obowiązuje); wyłączony zostaje włączony. Do kiedy – <c>activeUntil</c>.
+    /// </summary>
+    [HttpPost("{alertId:guid}/activate-now")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<IActionResult> ActivateNow(
+        Guid alertId,
+        [FromBody] ActivateAlertNow command,
+        [FromServices] ICommandHandler<ActivateAlertNow> handler,
+        CancellationToken cancellationToken)
+        => Send(command with { AlertId = alertId, UserId = CurrentUserId }, handler, cancellationToken);
+
     /// <summary>Wyłącza alert – zostaje na liście, ale nie wysyła powiadomień.</summary>
     [HttpPost("{alertId:guid}/disable")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
